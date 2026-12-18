@@ -2,7 +2,7 @@
 # Standalone Flatpak bundle; this is not a Flathub submission manifest.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-app_id=io.github.sudo_py_dev.reclaim
+app_id=io.github.vanhieuca6795.reclaim
 runtime_version=25.08
 mkdir -p "$root/dist"
 work="$(mktemp -d "$root/dist/flatpak-build.XXXXXX")"
@@ -41,6 +41,7 @@ metadata.write(sys.argv[2], encoding="utf-8", xml_declaration=True)
 PY
 install -Dm644 "$root/assets/icons/reclaim.png" "$work/app/files/share/icons/hicolor/256x256/apps/$app_id.png"
 install -Dm644 "$root/LICENSE" "$work/app/files/share/licenses/$app_id/LICENSE"
+install -Dm644 "$root/THIRD_PARTY_NOTICES.md" "$work/app/files/share/licenses/$app_id/THIRD_PARTY_NOTICES.md"
 install -Dm644 "$root/assets/fonts/DejaVu-LICENSE.txt" "$work/app/files/share/licenses/$app_id/DejaVu-LICENSE.txt"
 # File chooser and output-folder access use xdg-desktop-portal. No host home,
 # raw devices, network, host process spawning, or system bus access is granted.

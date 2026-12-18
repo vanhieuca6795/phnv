@@ -1,0 +1,26 @@
+# cargo-mutants configuration for Reclaim.
+# Run: cargo mutants
+# Focus on core scanning, parsing, allocation, and recovery modules.
+exclude_globs = [
+    "src/main.rs",
+    "src/slint_ui_tests.rs",
+    "src/recovery_tests.rs",
+    "src/allocation/tests.rs",
+    "src/drives/**/*.rs",
+    "src/ui_text.rs",
+    "src/preview.rs",
+    "src/motion.rs",
+    "src/diagnostics.rs",
+    "src/installer.rs",
+    "src/legacy_install.rs",
+    "src/native_process.rs",
+    "src/update_runtime.rs",
+    "src/updates.rs",
+    "src/sector_view.rs",
+]
+skip_calls_defaults = true
+test_tool = "cargo"
+profile = "dev"
+timeout_multiplier = 3.0
+minimum_test_timeout = 120.0
+build_timeout_multiplier = 3.0

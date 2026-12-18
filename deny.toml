@@ -13,15 +13,20 @@ yanked = "deny"
 unmaintained = "all"
 maximum-db-staleness = "P7D"
 # AccessKit still requires the zbus 5 wire/name crates merged into zbus 6;
-# Slint's build/window stack also requires pin-utils and ttf-parser.
-# These informational notices are reviewed in docs/security-review.md and expire
-# on 2026-12-15, enforced by the project audit (tests/audit). Vulnerabilities still fail.
+# Slint's build/window stack also requires pin-utils, chrono (patched in
+# vendor/slint-core) and ttf-parser. Re-checked on 2026-12-18 against the latest
+# releases on crates.io (Slint 1.19.1, zbus 6.7.0, accesskit_unix 0.24.2):
+# accesskit_unix 0.24.2 still requires zbus ^5.19 and Slint 1.19.1 still requires
+# zbus ^5.14, chrono ^0.4, spin_on 0.1.1 and ttf-parser ^0.25. These
+# informational notices are reviewed in docs/security-review.md; the project
+# audit (tests/audit) treats the date below as inclusive, so the exception
+# expires at the start of the following day. Vulnerabilities still fail.
 ignore = [
-    { id = "RUSTSEC-2026-0370", reason = "Expires 2026-12-15. zvariant 5 remains required by AccessKit; migrate when its zbus 6 adapter is available." },
-    { id = "RUSTSEC-2026-0371", reason = "Expires 2026-12-15. zbus_names 4 remains required by AccessKit and zbus 5; pending coordinated upstream migration." },
-    { id = "RUSTSEC-2026-0372", reason = "Expires 2026-12-15. zvariant_derive 5 is the matching macro crate for AccessKit's required zvariant 5." },
-    { id = "RUSTSEC-2026-0441", reason = "Expires 2026-12-15. pin-utils 0.1.1 is required by spin_on in Slint 1.18.1 build tools; pending upstream migration to core::pin::pin!." },
-    { id = "RUSTSEC-2026-0192", reason = "Expires 2026-12-15. ttf-parser 0.25.1 is required by ab_glyph through winit's sctk-adwaita decorations; pending upstream font parser migration." },
+    { id = "RUSTSEC-2026-0370", reason = "Expires 2027-03-31. Reviewed 2026-12-18: zvariant 5.15.1 remains required by AccessKit (accesskit_unix 0.24.2 still pins zbus ^5.19); migrate when its zbus 6 adapter is available." },
+    { id = "RUSTSEC-2026-0371", reason = "Expires 2027-03-31. Reviewed 2026-12-18: zbus_names 4.3.5 remains required by AccessKit and zbus 5 (Slint 1.19.1 still uses zbus ^5.14); pending coordinated upstream migration." },
+    { id = "RUSTSEC-2026-0372", reason = "Expires 2027-03-31. Reviewed 2026-12-18: zvariant_derive 5.15.1 is the matching macro crate for AccessKit's required zvariant 5." },
+    { id = "RUSTSEC-2026-0441", reason = "Expires 2027-03-31. Reviewed 2026-12-18: pin-utils 0.1.1 is still required by spin_on 0.1.1 in Slint 1.19.1 build tools; pending upstream migration to core::pin::pin!." },
+    { id = "RUSTSEC-2026-0192", reason = "Expires 2027-03-31. Reviewed 2026-12-18: ttf-parser 0.25.1 is still required by i-slint-core 1.19.1 / ab_glyph through winit's decoration stack; pending upstream font parser migration." },
 ]
 unused-ignored-advisory = "deny"
 

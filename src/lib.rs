@@ -96,6 +96,11 @@ impl ScanMedia {
     /// Whether a carving signature can yield a file in a selected category.
     /// Containers hold several kinds, so they match each category they may produce.
     fn allows_signature(self, ext: &str) -> bool {
+        // Every signature can yield a file in a full scan. Skip the category
+        // lookup: this runs twice for every scanned byte in detect_format.
+        if self == Self::ALL {
+            return true;
+        }
         let categories = match ext {
             "zip" => category_mask(&[2, 3, 6]),
             "cfb" => category_mask(&[2, 6]),

@@ -20,7 +20,7 @@ use std::{
     time::Duration,
 };
 
-const REPO: &str = "sudo-py-dev/reclaim";
+const REPO: &str = "vanhieuca6795/reclaim";
 const MAX_BINARY: u64 = 128 * 1024 * 1024;
 const USER_AGENT: &str = concat!("Reclaim/", env!("CARGO_PKG_VERSION"));
 const MAX_SIGNATURE: u64 = 4096;
@@ -619,7 +619,7 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
         serde_json::json!({"draft":false,"prerelease":false,"tag_name":"v99.0.0",
             "body":"What's new", "assets":[{"name":"test", "size":123,
             "digest":format!("sha256:{}", "a".repeat(64)),
-            "browser_download_url":"https://github.com/sudo-py-dev/reclaim/releases/download/v99.0.0/test"},
+            "browser_download_url":"https://github.com/vanhieuca6795/reclaim/releases/download/v99.0.0/test"},
             signature_asset("test")]})
     }
     /// A parsed release for the 3-byte payload b"abc", signed by the test key.

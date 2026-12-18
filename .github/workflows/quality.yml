@@ -1,0 +1,92 @@
+name: Quality metrics
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: "43 5 * * 1"
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+env:
+  # Enforced on the whole shipped crate (tests and benches are excluded by
+  # cargo-llvm-cov's default filters). Measured 79.25% on 2026-12-18; raise this
+  # after measuring an improvement, never lower it to pass a pull request.
+  COVERAGE_MIN_LINES: "78"
+jobs:
+  coverage:
+    name: Line coverage
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.100.0
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          workspaces: .
+      - name: Install Linux dependencies
+        timeout-minutes: 10
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends libfontconfig-dev
+      - name: Install cargo-llvm-cov
+        run: cargo install --locked --version 0.9.4 cargo-llvm-cov
+      - name: Generate coverage report
+        run: cargo llvm-cov --locked --lcov --output-path lcov.info --fail-under-lines "$COVERAGE_MIN_LINES"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: coverage-lcov
+          path: lcov.info
+          if-no-files-found: ignore
+          retention-days: 14
+  mutation:
+    name: Mutation testing (weekly changed Rust)
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable
+        with:
+          toolchain: 1.100.0
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+        with:
+          workspaces: .
+      - name: Install Linux dependencies
+        timeout-minutes: 10
+        run: |
+          sudo apt-get -o Acquire::Retries=3 update
+          sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends libfontconfig-dev
+      - name: Install cargo-mutants
+        run: cargo install --locked --version 27.1.0 cargo-mutants
+      - name: Test mutants in changed Rust files
+        run: |
+          if ! git rev-parse HEAD^ >/dev/null 2>&1; then
+            echo "No parent commit available; skipping."
+            exit 0
+          fi
+          if ! git diff --name-only HEAD^ HEAD -- 'src/*.rs' 'src/**/*.rs' | grep -q '\.rs$'; then
+            echo "No changed Rust source files in the last commit; skipping."
+            exit 0
+          fi
+          git diff HEAD^ HEAD -- 'src/*.rs' 'src/**/*.rs' > changes.diff
+          cargo mutants --in-diff changes.diff
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: mutants-out
+          path: mutants.out/
+          if-no-files-found: ignore
+          retention-days: 14

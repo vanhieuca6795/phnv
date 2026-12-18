@@ -1252,10 +1252,10 @@ fn device_tag(path: &std::path::Path) -> String {
 /// Fixed addresses for the About card. The UI sends only which link, never a URL.
 fn about_link_url(link: AboutLink) -> &'static str {
     match link {
-        AboutLink::Source => "https://github.com/sudo-py-dev/reclaim",
-        AboutLink::Issues => "https://github.com/sudo-py-dev/reclaim/issues",
-        AboutLink::Releases => "https://github.com/sudo-py-dev/reclaim/releases",
-        AboutLink::License => "https://github.com/sudo-py-dev/reclaim/blob/main/LICENSE",
+        AboutLink::Source => "https://github.com/vanhieuca6795/reclaim",
+        AboutLink::Issues => "https://github.com/vanhieuca6795/reclaim/issues",
+        AboutLink::Releases => "https://github.com/vanhieuca6795/reclaim/releases",
+        AboutLink::License => "https://github.com/vanhieuca6795/reclaim/blob/main/LICENSE",
     }
 }
 
@@ -1426,17 +1426,17 @@ fn details_text(lines: &[DetailLine]) -> String {
         .collect::<Vec<_>>()
         .join("\n\n")
 }
-/// Desktop file ID (`packaging/linux/io.github.reclaim.Reclaim.desktop`). Linux
+/// Desktop file ID (`packaging/linux/io.github.vanhieuca6795.reclaim.desktop`). Linux
 /// desktops, Wayland ones in particular, take the window icon and taskbar
 /// grouping from the `.desktop` file whose name matches the window's app ID.
-const APP_ID: &str = "io.github.reclaim.Reclaim";
+const APP_ID: &str = "io.github.vanhieuca6795.reclaim";
 
 fn run() -> Result<(), slint::PlatformError> {
     let ui = AppWindow::new()?;
     // After the platform exists (AppWindow::new sets it up) and before the window
     // is shown, which is when it is created. No effect on Windows/macOS.
     slint::set_xdg_app_id(if update_runtime::flatpak_managed() {
-        "io.github.sudo_py_dev.reclaim"
+        "io.github.vanhieuca6795.reclaim"
     } else if update_runtime::snap_managed() {
         "reclaim_reclaim"
     } else {

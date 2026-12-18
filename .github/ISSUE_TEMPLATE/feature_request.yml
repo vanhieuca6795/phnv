@@ -1,0 +1,45 @@
+name: Feature request
+description: Suggest a new format, filesystem, recovery feature, or interface improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or use case
+      description: What are you trying to recover or do, and why is it hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: Describe the behavior you would like and any example files or formats
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - File format support
+        - Filesystem or allocation map
+        - Recovery workflow
+        - Drive discovery or diagnostics
+        - Interface or accessibility
+        - Translation
+        - Packaging or updates
+        - Documentation
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+  - type: checkboxes
+    id: safety
+    attributes:
+      label: Safety
+      options:
+        - label: I understand recovered files and samples must not contain private data, personal paths, or secrets
+          required: true

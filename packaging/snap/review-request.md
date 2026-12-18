@@ -1,8 +1,8 @@
 # Storage-interface declaration request for Reclaim
 
 Snap name: `reclaim`
-Publisher: `eliezerdayan`
-Source: https://github.com/sudo-py-dev/reclaim
+Publisher: Chickenzero (Snap Store account to register before submission)
+Source: https://github.com/vanhieuca6795/reclaim
 License: MIT
 Confinement: strict
 

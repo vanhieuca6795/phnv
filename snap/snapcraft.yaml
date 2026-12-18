@@ -12,10 +12,10 @@ platforms:
   amd64:
     build-on: [amd64]
     build-for: [amd64]
-website: https://github.com/sudo-py-dev/reclaim
-source-code: https://github.com/sudo-py-dev/reclaim
-issues: https://github.com/sudo-py-dev/reclaim/issues
-contact: https://github.com/sudo-py-dev/reclaim/issues
+website: https://github.com/vanhieuca6795/reclaim
+source-code: https://github.com/vanhieuca6795/reclaim
+issues: https://github.com/vanhieuca6795/reclaim/issues
+contact: https://github.com/vanhieuca6795/reclaim/issues
 icon: snap/gui/reclaim.png
 description: |
   Reclaim finds recoverable photos, documents, archives, audio, and video
@@ -23,8 +23,9 @@ description: |
   filter by file type, and save selected files to another drive.
 
   The source is opened read-only. Unused-space scanning supports NTFS,
-  FAT12/16/32, and exFAT volumes. The interface supports seven languages,
-  including Hebrew and Arabic, and light and dark themes.
+  FAT12/16/32, exFAT, ext2/3/4, and HFS+ volumes; ReFS is recognized and
+  refused. The interface supports ten languages, including Hebrew and Arabic
+  with right-to-left layouts, and light and dark themes.
 
   Physical-drive access requires connecting the storage interfaces:
 
@@ -77,4 +78,5 @@ parts:
       install -Dm755 target/release/reclaim "$CRAFT_PART_INSTALL/bin/reclaim"
       install -Dm644 snap/gui/reclaim.desktop "$CRAFT_PART_INSTALL/usr/share/applications/reclaim.desktop"
       install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/reclaim/LICENSE"
+      install -Dm644 THIRD_PARTY_NOTICES.md "$CRAFT_PART_INSTALL/usr/share/licenses/reclaim/THIRD_PARTY_NOTICES.md"
       install -Dm644 assets/fonts/DejaVu-LICENSE.txt "$CRAFT_PART_INSTALL/usr/share/licenses/reclaim/DejaVu-LICENSE.txt"

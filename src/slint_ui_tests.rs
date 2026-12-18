@@ -320,7 +320,7 @@ fn all_slint_labels_have_catalog_entries() {
 
 #[test]
 fn linux_app_id_matches_the_packaged_desktop_entry() {
-    let entry = include_str!("../packaging/linux/io.github.reclaim.Reclaim.desktop");
+    let entry = include_str!("../packaging/linux/io.github.vanhieuca6795.reclaim.desktop");
     assert!(entry.contains(&format!("Icon={APP_ID}")));
     assert!(entry.contains(&format!("StartupWMClass={APP_ID}")));
     let tooling = include_str!("../tools/src/main.rs");
@@ -1754,7 +1754,7 @@ fn about_links_open_only_fixed_project_pages() {
     let urls: Vec<&str> = links.into_iter().map(about_link_url).collect();
     for url in &urls {
         assert!(
-            url.starts_with("https://github.com/sudo-py-dev/reclaim"),
+            url.starts_with("https://github.com/vanhieuca6795/reclaim"),
             "{url}"
         );
     }

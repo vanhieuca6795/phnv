@@ -223,7 +223,9 @@ pub(crate) fn advisories(ws: &Workspace) -> Vec<Finding> {
                 line,
                 format!("{id} reason must start with \"Expires YYYY-MM-DD.\""),
             )),
-            Some(day) if day <= today => findings.push(Finding::new(
+            // The stated date is inclusive: "Expires 2027-03-31" is valid
+            // through that day and fails from the next day onward.
+            Some(day) if day < today => findings.push(Finding::new(
                 "DEP-ADVISORY",
                 Some(1104),
                 "deny.toml",

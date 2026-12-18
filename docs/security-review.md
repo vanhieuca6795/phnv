@@ -34,7 +34,7 @@ It is a focused source review, not a security certification.
 
 ## Verification
 
-`cargo test --locked --all-targets --offline`: 64 passed, 2 host-dependent tests ignored.
+At the time of that pass (2026-11-01), `cargo test --locked --all-targets --offline`: 64 passed, 2 host-dependent tests ignored. Current totals are recorded in [TESTING.md](TESTING.md).
 
 `cargo clippy --locked --all-targets --offline -- -D warnings -D clippy::correctness -D clippy::suspicious -D clippy::undocumented_unsafe_blocks`: passed.
 
@@ -69,8 +69,9 @@ Tools installed and run locally:
   RUSTSEC-2026-0371 (`zbus_names`), and RUSTSEC-2026-0372 (`zvariant_derive`).
 - `cargo-deny 0.20.2`: dependency sources and bans pass. The strict advisory
   check originally failed on those three maintenance advisories. They now have
-  reviewed exceptions restricted to the exact locked versions, expiring on
-  2026-12-15. The project audit (`cargo test --test audit`) enforces those bounds
+  reviewed exceptions restricted to the exact locked versions; these were first
+  reviewed until 2026-12-15 and renewed on 2026-12-18 through 2027-03-31. The
+  project audit (`cargo test --test audit`) enforces those bounds
   alongside the dependency scan. Unknown vulnerability advisories remain errors.
 - `cargo-fuzz 0.13.2` with libFuzzer: the final two-minute run completed
   **334 inputs in 121 seconds**, exit status 0, with AddressSanitizer and
@@ -98,16 +99,19 @@ crates and add another D-Bus implementation version. Accessibility was retained;
 a coordinated upstream migration remains necessary. These are maintenance
 findings, not reported exploitable vulnerabilities.
 
-`.github/workflows/security.yml` adds dependency checks, AddressSanitizer fuzzing,
-and the supported Miri checks for pushes, pull requests, manual runs, and weekly
-runs. Action references are pinned to verified immutable hashes, tool releases
-and nightly compilers are pinned, and workflow permissions are read-only. The dependency job
-accepts only the reviewed maintenance notices until the deadline;
-all other advisory failures remain blocking. Both nightly jobs pin
-`nightly-2026-10-23` (compiler commit `7189d39d9`), which passed the local
-checks. The moving 2026-10-31 nightly produced E0391 in `zvariant_utils`
-before either fuzzing or Miri could run. The replacement workflow must complete
-on GitHub before its remote result can be confirmed.
+`.github/workflows/security.yml` adds dependency checks, AddressSanitizer fuzzing
+for all four fuzz targets, and the supported Miri checks for pushes, pull
+requests, manual runs, and weekly runs. Action references are pinned to
+verified immutable hashes, tool releases and nightly compilers are pinned, and
+workflow permissions are read-only. The dependency job accepts only the
+reviewed maintenance notices until their expiry; all other advisory failures
+remain blocking. Both nightly jobs pin `nightly-2026-10-23` (compiler commit
+`7189d39d9`), which passed the local checks. The moving 2026-10-31 nightly
+produced E0391 in `zvariant_utils` before either fuzzing or Miri could run.
+The workflow file is present in the tree as of 2026-12-18; its first remote run
+must complete on GitHub before being treated as a verified green check. Weekly
+scheduled fuzz runs use a 600-second budget per target; pull request and push
+runs use 120 seconds per target.
 
 `deny.toml` rejects unknown Git/registry sources, wildcard dependencies, yanked
 versions, stale offline advisory databases, and unmaintained packages outside
@@ -142,8 +146,9 @@ maintenance notices in the locked Slint 1.18.1 dependency graph:
   parser belongs in that dependency stack.
 
 Both advisories are informational unmaintained notices with no patched version.
-The exact locked versions are temporarily accepted until 2026-12-15, with
-version and expiry enforcement in `tests/audit/supply_chain.rs`. Vulnerability,
+The exact locked versions were first accepted until 2026-12-15 and renewed on
+2026-12-18 through 2027-03-31, with version and expiry enforcement in
+`tests/audit/supply_chain.rs`. Vulnerability,
 yanked-crate, unknown-source, and all other advisory checks remain blocking.
 
 Slint's winit backend also unconditionally depends on `webbrowser 1.2.7` for
@@ -230,3 +235,43 @@ Clippy rejects first-party process-command creation, and cargo-deny bans
 self-replace, webbrowser, and open helper dependencies. Development and release
 packaging use the separate Rust tooling crate (`cargo xtask`), Rust security tools, and native platform packaging
 tools. They are not invoked by the installed application.
+
+## Advisory re-review and CI restoration, 2026-12-18
+
+The scheduled Desktop checks run on 2026-12-15 failed in two places.
+
+The test job failed because the five reviewed advisory exceptions reached their
+expiry date, and the project audit treated the expiry date itself as already
+expired (`day <= today`). The audit comparison is now inclusive (`day < today`):
+an exception that says "Expires 2027-03-31" stays valid through that date and is
+reported starting the following day.
+
+The `cargo-deny` job failed because `owned_ttf_parser 0.25.1` in `Cargo.lock`
+had been yanked from crates.io after the previous run. The lockfiles now
+resolve `owned_ttf_parser` 0.25.3, which still requires `ttf-parser ^0.25.1`,
+so the reviewed `ttf-parser 0.25.1` exception above is unchanged. The
+production and fuzz lockfiles are refreshed together.
+
+The five exceptions were re-reviewed against current releases on crates.io
+(checked 2026-12-18):
+
+- `slint` 1.19.1 still depends on `zbus ^5.14`, `chrono ^0.4` (patched in
+  `vendor/slint-core`), `spin_on 0.1.1` (`pin-utils 0.1.1`) and `ttf-parser
+  ^0.25`.
+- `zbus` 6.7.0 is available, but `accesskit_unix 0.24.2` still requires
+  `zbus ^5.19`, so upgrading the direct dependency alone would retain the
+  affected crates and add a second D-Bus stack.
+- `pin-utils 0.1.1` remains the only release of that crate, and `ttf-parser
+  0.25.1` remains required by the Slint/winit font stack.
+
+The exceptions RUSTSEC-2026-0370, RUSTSEC-2026-0371, RUSTSEC-2026-0372,
+RUSTSEC-2026-0441 and RUSTSEC-2026-0192 are therefore renewed until
+2027-03-31 with their exact locked versions unchanged. The project must
+re-review or remove them before that date.
+
+`.github/workflows/security.yml` is now present in the repository with the
+dependency advisory job, the four targeted Miri tests, and the four fuzz
+targets. Its first remote run must complete on GitHub before its result is
+claimed as green. The localized documentation counts were also brought back in
+line with the current test suite; see [TESTING.md](TESTING.md) for the current
+totals.

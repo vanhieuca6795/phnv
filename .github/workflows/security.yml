@@ -1,0 +1,108 @@
+name: Security checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+  schedule:
+    # Weekly, before the Desktop checks schedule, so security drift shows first.
+    - cron: "17 4 * * 1"
+  workflow_dispatch:
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event_name == 'pull_request' && github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    name: Dependency advisories
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: EmbarkStudios/cargo-deny-action@b66acf5e9fe20f8aba065be86778a8a4c846f902 # v2
+        with:
+          command: check advisories bans sources
+  miri:
+    name: Miri (targeted safety tests)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # pinned nightly
+        with:
+          toolchain: nightly-2026-10-23
+          components: miri, rust-src
+      - uses: Swatinem/rust-cache@e9d7b9f1e587218970671bac74e5511ed9506e6a # v2
+      - name: Install Linux dependencies
+        timeout-minutes: 10
+        run: sudo apt-get -o Acquire::Retries=3 update && sudo apt-get -o Acquire::Retries=3 install -y --no-install-recommends libfontconfig-dev
+      - name: Failed export cleanup
+        run: cargo +nightly-2026-10-23 miri test --locked --test security failed_exports_never_publish_partial_or_invalid_files
+      - name: Aligned source reads and seek bounds
+        run: cargo +nightly-2026-10-23 miri test --locked --test security source_reader_preserves_bytes_and_checks_seek_bounds
+      - name: Updater download checks
+        run: cargo +nightly-2026-10-23 miri test --locked --lib updater::tests::download_rejects_corruption_truncation_and_oversize
+      - name: NTFS record rejection
+        run: cargo +nightly-2026-10-23 miri test --locked --test ntfs_resident rejects_active_directory_external_torn_truncated_and_path_like_records
+  fuzz:
+    name: Fuzz (${{ matrix.target }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: scan
+            manifest: fuzz/Cargo.toml
+            extra: "-dict=fuzz/scan.dict"
+          - target: source
+            manifest: fuzz/Cargo.toml
+            extra: ""
+          - target: allocation
+            manifest: fuzz/Cargo.toml
+            extra: "-dict=fuzz/scan.dict"
+          - target: containers
+            manifest: fuzz/containers/Cargo.toml
+            extra: "-dict=fuzz/scan.dict"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # stable tools
+        with:
+          toolchain: 1.100.0
+          components: rust-src
+      - uses: dtolnay/rust-toolchain@b725eda525362e7cf34af9a7243cac1e3f01a7ec # pinned nightly
+        with:
+          toolchain: nightly-2026-10-23
+          components: rust-src
+      - name: Install cargo-fuzz
+        run: cargo install --locked --version 0.13.2 cargo-fuzz
+      - name: Seed fuzz corpus
+        run: cargo xtask seed-corpus
+      - name: Run fuzzer with AddressSanitizer
+        env:
+          TARGET: ${{ matrix.target }}
+          FUZZ_DIR: ${{ matrix.target == 'containers' && 'fuzz/containers' || 'fuzz' }}
+          EXTRA_ARGS: ${{ matrix.extra }}
+          SECONDS_BUDGET: ${{ github.event_name == 'schedule' && '600' || '120' }}
+        run: |
+          if [ "$TARGET" = containers ]; then
+            cargo +nightly-2026-10-23 fuzz run containers --fuzz-dir "$FUZZ_DIR" --dev --target x86_64-unknown-linux-gnu -- -max_total_time="$SECONDS_BUDGET" -max_len=65536 -timeout=10 -rss_limit_mb=1024 $EXTRA_ARGS
+          else
+            cargo +nightly-2026-10-23 fuzz run "$TARGET" --fuzz-dir "$FUZZ_DIR" --dev --target x86_64-unknown-linux-gnu -- -max_total_time="$SECONDS_BUDGET" -max_len=65536 -timeout=10 -rss_limit_mb=2048 $EXTRA_ARGS
+          fi
+      - name: Keep crash artifacts
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: fuzz-crash-${{ matrix.target }}
+          path: |
+            fuzz/artifacts/
+            fuzz/containers/artifacts/
+          if-no-files-found: ignore
+          retention-days: 14

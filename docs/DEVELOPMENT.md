@@ -102,6 +102,8 @@ code is not checked on Linux.
 `cargo test` includes the project audit and the headless UI renders.
 [TESTING.md](TESTING.md) lists every suite, the audit rules, the layout checks,
 fuzzing, the opt-in hardware tests, CI and the real USB drive results.
+[QUALITY.md](QUALITY.md) explains how to measure scanner throughput, line
+coverage, mutation testing, and the quality gates used in CI.
 
 ### Data preservation
 

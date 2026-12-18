@@ -1,0 +1,77 @@
+# Changelog
+
+All notable changes to Reclaim are documented in this file. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and version numbers
+follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Changed
+
+- Rebranded fork maintenance, source, issue and release links, About links,
+  updater repository, native installers and Flatpak/desktop identifiers to
+  Chickenzero (`github.com/vanhieuca6795/reclaim`). The product name Reclaim,
+  existing application icons, palette, and localized strings are unchanged
+  until a new logo is supplied.
+
+### Fixed
+
+- Removed a per-byte category lookup in signature detection during full scans.
+  The new scanner benchmark on 4 MiB of dense mixed data improved from about
+  3.0 seconds to 0.14 seconds (roughly 1.3 to 28 MiB/s), and the 512-byte
+  sector-aligned path improved from about 2.25 seconds to 0.14 seconds.
+- Fixed the advisory expiry check so a reviewed exception remains valid through
+  its stated date and fails starting the following day.
+- Restored CI and supply-chain checks by re-reviewing the remaining advisory
+  exceptions against current dependency releases, and refreshed the locked
+  `owned_ttf_parser` from yanked 0.25.1 to 0.25.3 (the `ttf-parser 0.25.1`
+  dependency and its reviewed advisory exception are unchanged).
+- Split the third-party flag icon notice out of `LICENSE` so the project's own
+  MIT license is unambiguous, and included `THIRD_PARTY_NOTICES.md` in all
+  distribution packages.
+- Corrected stale references in the development and security documentation,
+  updated Flatpak AppStream release metadata, and fixed the Snap description's
+  language count.
+
+### Added
+
+- `.github/workflows/security.yml` with dependency advisory checks, targeted
+  Miri safety tests, and AddressSanitizer fuzz runs for all four fuzz targets.
+- Community files: `SECURITY.md`, `CONTRIBUTING.md`, issue and pull request
+  templates, and Dependabot configuration.
+- Coverage, mutation-testing, and scanner benchmark configuration for measuring
+  quality regressions.
+
+## [0.2.9] - 2026-12-10
+
+### Changed
+
+- Removed the project website source from the repository.
+- Added retry against another package mirror when the default Ubuntu mirror
+  stalls in CI.
+
+### Fixed
+
+- Kept a finished scan's results when Stop is pressed late.
+- Kept tar.gz style extensions on long recovered names and marked in-progress
+  recovery files.
+- Kept scanning when the NTFS resident-data cap is reached.
+- Fit recovered file names to the Windows path limit.
+
+## [0.2.8] - 2026-12-02
+
+### Added
+
+- Quick drive check panel on the Sources page, with plain-language health
+  verdict, partition table inspection, and sector viewer.
+- Automatic update check with an in-app update dialog.
+
+### Fixed
+
+- Bounded FAT recovery memory and retried missing installers.
+- Improved button activation, refresh spinner handling, and UI error handling.
+
+## Earlier releases
+
+See the [upstream Reclaim releases](https://github.com/sudo-py-dev/reclaim/releases)
+page for release notes and downloadable packages before the fork at 0.2.8.

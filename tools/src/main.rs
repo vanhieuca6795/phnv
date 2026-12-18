@@ -13,7 +13,7 @@ use std::{
 };
 
 type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
-const IDENTIFIER: &str = "io.github.reclaim.Reclaim";
+const IDENTIFIER: &str = "io.github.vanhieuca6795.reclaim";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -102,6 +102,11 @@ fn bundle(binary: &Path, output: &Path, asset: &str) -> Result {
         (executable, asset, 0o755),
         (root().join("LICENSE"), "LICENSE", 0o644),
         (
+            root().join("THIRD_PARTY_NOTICES.md"),
+            "THIRD_PARTY_NOTICES.md",
+            0o644,
+        ),
+        (
             root().join("assets/fonts/DejaVu-LICENSE.txt"),
             "DejaVu-LICENSE.txt",
             0o644,
@@ -147,7 +152,8 @@ mod tests {
         bundle(&binary, &output, "reclaim-linux-x86_64")?;
         let mut archive =
             zip::ZipArchive::new(fs::File::open(output.join("reclaim-linux-x86_64.zip"))?)?;
-        assert_eq!(archive.len(), 3);
+        assert_eq!(archive.len(), 4);
+        assert!(archive.by_name("THIRD_PARTY_NOTICES.md").is_ok());
         let mut entry = archive.by_name("reclaim-linux-x86_64")?;
         assert_eq!(entry.unix_mode().map(|mode| mode & 0o777), Some(0o755));
         let mut bytes = Vec::new();

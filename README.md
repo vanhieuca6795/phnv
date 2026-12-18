@@ -3,11 +3,12 @@
   <h1>Reclaim</h1>
   <p><strong>Get back deleted photos, documents and other files.</strong></p>
   <p>Free, open source, and scanning never changes your drive.<br>For Windows, macOS and Linux, in 10 languages.</p>
+  <p>Maintained by <a href="https://github.com/vanhieuca6795">Chickenzero</a>.</p>
 
-[**Download Reclaim**](#download) · [Website](https://sudopydev.vercel.app/tool/reclaim) · [Lost files just now?](#lost-files-just-now-do-this-first) · [How to recover](#how-to-recover-your-files) · [Problems and fixes](#problems-and-fixes)
+[**Download Reclaim**](#download) · [Source code](https://github.com/vanhieuca6795/reclaim) · [Lost files just now?](#lost-files-just-now-do-this-first) · [How to recover](#how-to-recover-your-files) · [Problems and fixes](#problems-and-fixes)
 
-[![Latest release](https://img.shields.io/github/v/release/sudo-py-dev/reclaim?color=3584e4)](https://github.com/sudo-py-dev/reclaim/releases/latest)
-[![Desktop builds](https://github.com/sudo-py-dev/reclaim/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/sudo-py-dev/reclaim/actions/workflows/build.yml)
+[![Latest release](https://img.shields.io/github/v/release/vanhieuca6795/reclaim?color=3584e4)](https://github.com/vanhieuca6795/reclaim/releases/latest)
+[![Desktop builds](https://github.com/vanhieuca6795/reclaim/actions/workflows/build.yml/badge.svg?branch=main)](https://github.com/vanhieuca6795/reclaim/actions/workflows/build.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-9141ac)](LICENSE)
 
 </div>
@@ -38,14 +39,14 @@ Reclaim is an **early preview**, and no recovery tool can promise every file wil
 
 ## Download
 
-Pick the file for your computer from the **[latest release](https://github.com/sudo-py-dev/reclaim/releases/latest)**:
+Pick the file for your computer from the **[latest release](https://github.com/vanhieuca6795/reclaim/releases/latest)**:
 
 | Computer | Normal install | Portable (no install) |
 | --- | --- | --- |
-| **Windows** (64-bit) | [Windows installer (`.exe`)](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-windows-x86_64-setup.exe) | [ZIP](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-windows-x86_64.exe.zip) |
-| **Mac with Apple chip** (M1, M2, M3…) | [Apple Silicon installer (`.pkg`)](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-macos-aarch64.pkg) | [ZIP](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-macos-aarch64.zip) |
-| **Mac with Intel chip** | [Intel installer (`.pkg`)](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-macos-x86_64.pkg) | [ZIP](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-macos-x86_64.zip) |
-| **Ubuntu / Debian** (64-bit) | `.deb` package from the [release page](https://github.com/sudo-py-dev/reclaim/releases/latest) | [ZIP](https://github.com/sudo-py-dev/reclaim/releases/latest/download/reclaim-linux-x86_64.zip) |
+| **Windows** (64-bit) | [Windows installer (`.exe`)](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-windows-x86_64-setup.exe) | [ZIP](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-windows-x86_64.exe.zip) |
+| **Mac with Apple chip** (M1, M2, M3…) | [Apple Silicon installer (`.pkg`)](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-macos-aarch64.pkg) | [ZIP](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-macos-aarch64.zip) |
+| **Mac with Intel chip** | [Intel installer (`.pkg`)](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-macos-x86_64.pkg) | [ZIP](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-macos-x86_64.zip) |
+| **Ubuntu / Debian** (64-bit) | `.deb` package from the [release page](https://github.com/vanhieuca6795/reclaim/releases/latest) | [ZIP](https://github.com/vanhieuca6795/reclaim/releases/latest/download/reclaim-linux-x86_64.zip) |
 
 **Not sure which Mac you have?** Open the Apple menu (top-left corner) → **About This Mac**. If it says **Chip: Apple M…**, choose Apple Silicon. If it says **Processor: Intel**, choose Intel.
 
@@ -136,10 +137,10 @@ No. Everything stays on your computer. Reclaim only contacts GitHub to check for
 | **"Unused-space scanning needs a supported formatted volume"** | Choose the partition or volume (for example `sdb1`), not the whole disk (`sdb`). The drive must be NTFS, FAT, exFAT, ext2/3/4 or HFS+. ReFS, APFS, Btrfs and XFS can't be scanned yet. |
 | **Scan finished with unreadable areas, or the drive stopped responding** | Check the cable and try once more. If it happens again, the drive may be failing: recover the files already found and stop using it. |
 | **A recovered file won't open** | It may be incomplete or overwritten. Try other results of the same type. |
-| **Windows: Reclaim won't start** | An error message explains why. A log is saved at `%LOCALAPPDATA%\Reclaim\logs\reclaim.log`; attach it when you [report a problem](https://github.com/sudo-py-dev/reclaim/issues). |
+| **Windows: Reclaim won't start** | An error message explains why. A log is saved at `%LOCALAPPDATA%\Reclaim\logs\reclaim.log`; attach it when you [report a problem](https://github.com/vanhieuca6795/reclaim/issues). |
 | **A scan or recovery is failing** | In **Settings & help → General → Debug logging**, choose **Enable logging** and reproduce the issue. Choose **Open folder** to find `reclaim-debug.log` and attach it to your report. Debug logging turns off when you quit Reclaim. |
 
-Still stuck? [Open an issue](https://github.com/sudo-py-dev/reclaim/issues) and tell us your system, the drive type and what you see.
+Still stuck? [Open an issue](https://github.com/vanhieuca6795/reclaim/issues) and tell us your system, the drive type and what you see.
 
 ## Updates and uninstalling
 
@@ -152,12 +153,12 @@ To uninstall: use **Settings → Apps** on Windows, move Reclaim from Applicatio
 Reclaim is written in Rust with the [Slint](https://slint.dev) interface toolkit. Install Rust with [rustup](https://rustup.rs) (it picks up the pinned 1.100.0 toolchain from `rust-toolchain.toml`) and your platform's build tools (Linux also needs the [GUI development libraries](docs/DEVELOPMENT.md#build-and-run)), then:
 
 ```sh
-git clone https://github.com/sudo-py-dev/reclaim.git
+git clone https://github.com/vanhieuca6795/reclaim.git
 cd reclaim
 cargo run --release --locked
 ```
 
-The [developer guide](docs/DEVELOPMENT.md) covers building, drive permissions, architecture and detailed limits, and [TESTING.md](docs/TESTING.md) every test and its results. See also the [format research](docs/FILE_FORMAT_RESEARCH.md) and [translation notes](locales/README.md).
+The [developer guide](docs/DEVELOPMENT.md) covers building, drive permissions, architecture and detailed limits, and [TESTING.md](docs/TESTING.md) every test and its results. [QUALITY.md](docs/QUALITY.md) covers coverage, mutation testing, scanner benchmarks and CI quality gates. See also the [format research](docs/FILE_FORMAT_RESEARCH.md) and [translation notes](locales/README.md).
 
 <details>
 <summary>How scanning works</summary>
@@ -183,4 +184,6 @@ To build a native installer locally after compiling the release executable, run 
 
 ## License
 
-[MIT](LICENSE). Bundled fonts include their [DejaVu](assets/fonts/DejaVu-LICENSE.txt) license notice.
+[MIT](LICENSE). Bundled fonts include their [DejaVu](assets/fonts/DejaVu-LICENSE.txt) license notice. Other third-party notices are listed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+
+Reclaim is maintained by [Chickenzero](https://github.com/vanhieuca6795). It is a fork of the upstream [Reclaim project](https://github.com/sudo-py-dev/reclaim).

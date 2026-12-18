@@ -1,0 +1,74 @@
+name: Bug report
+description: Report a crash, scan failure, wrong result, or recovery problem
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Do not include passwords, keys, personal file paths, or private files in
+        public reports. For security problems use the repository's Security tab.
+  - type: input
+    id: version
+    attributes:
+      label: Reclaim version
+      description: Shown in Settings and help, or the release tag
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - Ubuntu / Debian
+        - Other Linux
+        - Windows
+        - macOS (Apple chip)
+        - macOS (Intel)
+    validations:
+      required: true
+  - type: dropdown
+    id: source
+    attributes:
+      label: Source type
+      options:
+        - Raw disk image
+        - Internal drive
+        - External USB drive or memory card
+        - Phone or camera
+        - Other
+    validations:
+      required: true
+  - type: input
+    id: filesystem
+    attributes:
+      label: Filesystem or format
+      description: For example NTFS, FAT32, exFAT, ext4, HFS+, or an unknown image
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Include the exact message shown in the app, if any
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open ...
+        2. Click ...
+        3. See ...
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected result
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: Attach `reclaim-debug.log` from Settings and help, Debug logging, if enabled
+      render: text

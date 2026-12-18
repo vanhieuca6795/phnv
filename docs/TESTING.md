@@ -13,9 +13,10 @@ cargo clippy --locked --target x86_64-pc-windows-gnu --all-targets -- -D warning
 ```
 
 `cargo test` runs every suite below, including the project audit and the
-headless UI renders. On 2026-11-12 it ran 183 tests with 4 opt-in tests
-ignored; all passed on Linux, and both Clippy runs passed. CI runs the same
-tests and Clippy on Linux, Windows and macOS (see [CI](#ci)).
+headless UI renders. On 2026-12-18 it ran 266 tests in 17 suites with 5
+opt-in tests ignored; all passed on Linux, formatting was clean, and Clippy
+with warnings as errors passed. CI runs the same tests and Clippy on Linux,
+Windows and macOS (see [CI](#ci)).
 
 ## Automated tests
 
@@ -78,7 +79,7 @@ elide; with counts of 250,000 both must still lie inside the list column. The sc
 the list always equals a full rebuild.
 
 Headless previews (PNG files from the real Slint components, software
-rendered) cover all three pages in all seven languages, light and dark, and
+rendered) cover all three pages in all ten languages, light and dark, and
 English, Hebrew and Arabic at the compact size:
 
 ```sh
@@ -92,8 +93,24 @@ prompts or Windows and macOS hardware.
 
 ## Fuzzing
 
-Three cargo-fuzz targets cover the scanner, the source reader and the
-unused-space maps. Setup and commands are in [fuzz/README.md](../fuzz/README.md).
+Four cargo-fuzz targets cover the scanner, the source reader, the unused-space
+maps, and the SQLite/Ogg container probes. Setup and commands are in
+[fuzz/README.md](../fuzz/README.md). The weekly
+[security workflow](../.github/workflows/security.yml) runs dependency
+advisory checks, targeted Miri tests, and AddressSanitizer fuzzing for every
+target.
+
+## Performance, coverage and mutation checks
+
+The scanner benchmark is run with `cargo bench --locked --bench scanner`; it
+measures signature-search throughput on a deterministic 4 MiB dense image for
+an unaligned stream and a 512-byte sector-aligned source. Remove `--bench
+scanner` to see section timings for each report. The benchmark is a regression
+smoke check, not a measurement of real drives or filesystems.
+
+Coverage uses `cargo-llvm-cov` and mutation testing uses `cargo-mutants` with
+the checked-in `.cargo/mutants.toml`. Commands, current baselines, thresholds,
+and CI schedules are in [QUALITY.md](QUALITY.md).
 
 ## Opt-in hardware tests
 
@@ -196,8 +213,10 @@ compare SHA-256 hashes of what `FoundReader` returns against the originals.
 [Desktop CI](../.github/workflows/build.yml) runs the locked tests (including
 the audit and UI) and Clippy with warnings as errors on Linux, Windows and
 macOS; formatting once on Linux; and `cargo-deny` for advisories, bans and
-sources. It runs on pull requests, on `main` and weekly, with actions pinned to
-commit hashes. The [release workflow](../.github/workflows/release.yml) runs the
+sources. [Security checks](../.github/workflows/security.yml) adds dependency
+advisory checks, targeted Miri safety tests, and AddressSanitizer fuzzing on
+pushes, pull requests, manual runs and a weekly schedule. Both workflows pin
+actions to commit hashes. The [release workflow](../.github/workflows/release.yml) runs the
 same checks before building installers. Snap packages are built and smoke-tested
 in their own workflow, which fails if the window does not appear.
 

@@ -17,7 +17,11 @@ fn permissions(path: &Path, mode: u32) -> Result {
     Ok(())
 }
 fn licenses(destination: &Path) -> Result {
-    for source in ["LICENSE", "assets/fonts/DejaVu-LICENSE.txt"] {
+    for source in [
+        "LICENSE",
+        "THIRD_PARTY_NOTICES.md",
+        "assets/fonts/DejaVu-LICENSE.txt",
+    ] {
         copy(
             root().join(source),
             destination.join(Path::new(source).file_name().ok_or("license has no name")?),
@@ -29,7 +33,7 @@ fn deb_tree(binary: &Path, tree: &Path) -> Result {
     fs::create_dir_all(tree.join("DEBIAN"))?;
     copy(binary, tree.join("usr/bin/reclaim"))?;
     copy(
-        root().join("packaging/linux/io.github.reclaim.Reclaim.desktop"),
+        root().join("packaging/linux/io.github.vanhieuca6795.reclaim.desktop"),
         tree.join(format!("usr/share/applications/{IDENTIFIER}.desktop")),
     )?;
     copy(
@@ -41,7 +45,7 @@ fn deb_tree(binary: &Path, tree: &Path) -> Result {
     licenses(&tree.join("usr/share/doc/reclaim"))?;
     fs::write(
         tree.join("usr/share/doc/reclaim/copyright"),
-        "Upstream-Name: Reclaim\nSource: https://github.com/sudo-py-dev/reclaim\nLicense: MIT; see LICENSE in this directory.\nBundled fonts: see DejaVu-LICENSE.txt.\n",
+        "Upstream-Name: Reclaim\nSource: https://github.com/vanhieuca6795/reclaim\nLicense: MIT; see LICENSE in this directory.\nBundled fonts: see DejaVu-LICENSE.txt.\n",
     )?;
     let size = files(&tree.join("usr"))?
         .into_iter()
@@ -51,7 +55,7 @@ fn deb_tree(binary: &Path, tree: &Path) -> Result {
     fs::write(
         tree.join("DEBIAN/control"),
         format!(
-            "Package: reclaim\nVersion: {}\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: Reclaim contributors <sudo-py-dev@users.noreply.github.com>\nHomepage: https://github.com/sudo-py-dev/reclaim\nDepends: pkexec | policykit-1, libc6 (>= 2.35), libgcc-s1, libx11-6, libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libegl1, libgl1, libxcursor1, libxi6, libxrandr2\nRecommends: xdg-desktop-portal, xdg-desktop-portal-gtk\nInstalled-Size: {}\nDescription: Read-only disk image carving and file recovery\n Scan drives and disk images, review candidates, and recover selected files.\n",
+            "Package: reclaim\nVersion: {}\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: Chickenzero <vanhieuca6795@users.noreply.github.com>\nHomepage: https://github.com/vanhieuca6795/reclaim\nDepends: pkexec | policykit-1, libc6 (>= 2.35), libgcc-s1, libx11-6, libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libegl1, libgl1, libxcursor1, libxi6, libxrandr2\nRecommends: xdg-desktop-portal, xdg-desktop-portal-gtk\nInstalled-Size: {}\nDescription: Read-only disk image carving and file recovery\n Scan drives and disk images, review candidates, and recover selected files.\n",
             version()?,
             size / 1024 + 1
         ),
@@ -124,7 +128,7 @@ fn mac(binary: &Path, output: &Path, work: &Path, arch: &str) -> Result {
 }
 /// Velopack package id: names the install folder (`%LocalAppData%\\<id>`) and
 /// the uninstall entry. Matches the WinGet identifier.
-const VELOPACK_ID: &str = "sudo-py-dev.Reclaim";
+const VELOPACK_ID: &str = "vanhieuca6795.Reclaim";
 /// Release asset names. The updater (`src/updater.rs`) downloads the package;
 /// the setup is only for first installs and WinGet.
 const WINDOWS_SETUP: &str = "reclaim-windows-x86_64-setup.exe";
@@ -176,12 +180,7 @@ fn windows(binary: &Path, output: &Path, work: &Path) -> Result {
             "--packVersion",
             &version()?,
         ])
-        .args([
-            "--packTitle",
-            "Reclaim",
-            "--packAuthors",
-            "Reclaim contributors",
-        ])
+        .args(["--packTitle", "Reclaim", "--packAuthors", "Chickenzero"])
         .args([
             "--mainExe",
             "reclaim.exe",
@@ -310,10 +309,10 @@ mod tests {
         fs::create_dir(&packed)?;
         let output = work.path().join("dist");
         fs::create_dir(&output)?;
-        fs::write(packed.join("sudo-py-dev.Reclaim-win-Setup.exe"), b"setup")?;
+        fs::write(packed.join("vanhieuca6795.Reclaim-win-Setup.exe"), b"setup")?;
         assert!(velopack_outputs(&packed, &output).is_err());
         fs::write(
-            packed.join("sudo-py-dev.Reclaim-1.0.0-full.nupkg"),
+            packed.join("vanhieuca6795.Reclaim-1.0.0-full.nupkg"),
             b"package",
         )?;
         fs::write(packed.join("releases.win.json"), b"{}")?;

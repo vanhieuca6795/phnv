@@ -3,7 +3,7 @@
 <plist version="1.0"><dict>
 <key>CFBundleName</key><string>Reclaim</string>
 <key>CFBundleDisplayName</key><string>Reclaim</string>
-<key>CFBundleIdentifier</key><string>io.github.reclaim.Reclaim</string>
+<key>CFBundleIdentifier</key><string>io.github.vanhieuca6795.reclaim</string>
 <key>CFBundleExecutable</key><string>reclaim</string>
 <key>CFBundleIconFile</key><string>reclaim.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>

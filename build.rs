@@ -21,6 +21,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         .set_icon("assets/icons/reclaim.ico")
         .set("ProductName", "Reclaim")
         .set("FileDescription", "Reclaim - File Recovery")
+        .set("CompanyName", "Chickenzero")
         .compile()?;
     Ok(())
 }
