@@ -16,6 +16,11 @@ follow [Semantic Versioning](https://semver.org/).
   ICNS, Snap and Flatpak assets, and applied the Chickenzero brand palette
   (red accent) to the Slint light and dark themes. The existing recovery
   arrow glyph remains as the action icon for Recover selected.
+- Redesigned the interface with a compact layout (940x660 default window,
+  860x600 minimum, smaller controls and rows), translucent glass surfaces over
+  an ambient gradient, the bundled DejaVu Sans Mono terminal font, and an HLV
+  terminal-prompt logo mark and header label. The rest of the interface keeps
+  the PHNV naming.
 
 ### Fixed
 

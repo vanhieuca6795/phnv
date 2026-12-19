@@ -105,6 +105,7 @@
   "Opening source… If Linux asks, authorize read-only access to the drive.": "Quelle wird geöffnet… Bestätigen Sie unter Linux gegebenenfalls den schreibgeschützten Zugriff.",
   "Pictures": "Bilder",
   "PHNV": "PHNV",
+  "HLV": "HLV",
   "PHNV - File Recovery": "PHNV - Dateiwiederherstellung",
   "Recovered file": "Wiederhergestellte Datei",
   "Recovered image failed validation. The source may have changed since scanning.": "Die wiederhergestellte Bilddatei ist ungültig. Die Quelle hat sich möglicherweise seit dem Scan geändert.",

@@ -105,6 +105,7 @@
   "Opening source… If Linux asks, authorize read-only access to the drive.": "Apertura dell'origine… Se Linux lo richiede, autorizza l'accesso in sola lettura all'unità.",
   "Pictures": "Immagini",
   "PHNV": "PHNV",
+  "HLV": "HLV",
   "PHNV - File Recovery": "PHNV - Recupero file",
   "Recovered file": "File recuperato",
   "Recovered image failed validation. The source may have changed since scanning.": "L'immagine recuperata non ha superato la verifica. L'origine potrebbe essere cambiata dopo la scansione.",

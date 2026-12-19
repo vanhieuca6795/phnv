@@ -105,6 +105,7 @@
   "Opening source… If Linux asks, authorize read-only access to the drive.": "Bron wordt geopend… Geef Linux desgevraagd leestoegang tot het station.",
   "Pictures": "Afbeeldingen",
   "PHNV": "PHNV",
+  "HLV": "HLV",
   "PHNV - File Recovery": "PHNV - Bestandsherstel",
   "Recovered file": "Hersteld bestand",
   "Recovered image failed validation. The source may have changed since scanning.": "De herstelde afbeelding kon niet worden gevalideerd. De bron is mogelijk gewijzigd na de scan.",

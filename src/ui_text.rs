@@ -46,6 +46,7 @@ ui_strings! {
     set_no_source_selected => "No source selected",
     set_select_a_file_to_inspect => "Select a file to inspect its details.",
     set_phnv => "PHNV",
+    set_hlv => "HLV",
     set_a_second_chance_for_your => "A second chance for your files",
     set_sources => "Sources",
     set_recovered_files => "Recovered files",

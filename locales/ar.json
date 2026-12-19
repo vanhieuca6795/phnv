@@ -105,6 +105,7 @@
   "Opening source… If Linux asks, authorize read-only access to the drive.": "جارٍ فتح المصدر… إذا طلب Linux ذلك، فاسمح بوصول للقراءة فقط إلى محرك الأقراص.",
   "Pictures": "الصور",
   "PHNV": "PHNV",
+  "HLV": "HLV",
   "PHNV - File Recovery": "PHNV - استعادة الملفات",
   "Recovered file": "ملف مستعاد",
   "Recovered image failed validation. The source may have changed since scanning.": "فشل التحقق من الصورة المستعادة. ربما تغير المصدر منذ الفحص.",

@@ -233,10 +233,10 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
                         // The sidebar must physically switch edges, not just align its text.
                         let edge = if i18n::is_rtl() { width - 2 } else { 1 };
                         let pixel = snapshot.as_slice()[(300 * width + edge) as usize];
-                        let surface = ui.global::<Palette<'_>>().get_surface();
+                        let sidebar = ui.global::<Palette<'_>>().get_sidebar();
                         assert_eq!(
                             (pixel.r, pixel.g, pixel.b),
-                            (surface.red(), surface.green(), surface.blue()),
+                            (sidebar.red(), sidebar.green(), sidebar.blue()),
                             "sidebar edge: {code}, {width}, {page}"
                         );
                         if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
@@ -413,7 +413,7 @@ fn recovery_scrollbar_keeps_controls_clear_and_reaches_the_last_file() {
             .next()
             .expect("previous visible file");
             assert!(
-                (last_position.y - previous.absolute_position().y - 52.0).abs() < 1.0,
+                (last_position.y - previous.absolute_position().y - 40.0).abs() < 1.0,
                 "list rows must remain spaced and virtualized"
             );
             if rtl {
@@ -2257,7 +2257,7 @@ fn file_list_is_one_tab_stop_driven_by_arrows_and_space() {
     ui.window().take_snapshot().unwrap();
     // Clicking a row inspects it and puts the keyboard cursor there.
     let row = i_slint_backend_testing::ElementHandle::find_by_accessible_label(&ui, "file-0.png")
-        .find(|element| element.size().height > 40.0)
+        .find(|element| element.size().height > 30.0)
         .expect("first file row");
     let (corner, size) = (row.absolute_position(), row.size());
     let centre =

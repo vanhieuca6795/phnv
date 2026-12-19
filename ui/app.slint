@@ -31,6 +31,7 @@ export global Strings {
     in-out property <string> no-source-selected: "No source selected";
     in-out property <string> select-a-file-to-inspect: "Select a file to inspect its details.";
     in-out property <string> phnv: "PHNV";
+    in-out property <string> hlv: "HLV";
     in-out property <string> a-second-chance-for-your: "A second chance for your files";
     in-out property <string> sources: "Sources";
     in-out property <string> recovered-files: "Recovered files";
@@ -141,6 +142,8 @@ export global Locale { in-out property <bool> rtl; }
 export global Motion { in-out property <bool> reduce; }
 
 // Design tokens. Every colour in the interface comes from here so both themes stay consistent.
+// Surfaces are translucent glass over the ambient gradient; sidebar stays opaque for
+// reliable window-edge detection and steady text contrast.
 export global Palette {
     // 0 follows the system colour scheme, 1 is light, 2 is dark.
     in-out property <int> theme: 0;
@@ -148,32 +151,42 @@ export global Palette {
     // The widget style resolves the system scheme; its background tells us which one it picked.
     property <color> native-background: NativePalette.background;
     out property <bool> dark: theme == 2 || (theme == 0 && native-background.to-hsv().value < 0.5);
-    // Cool neutrals with one brand red accent. Text tokens keep at least 4.5:1 on
-    // every background token in both themes, and white keeps 4.5:1 on each primary state.
-    out property <color> bg: dark ? #14171c : #f5f7fa;
-    out property <color> surface: dark ? #1c2027 : #ffffff;
-    out property <color> subtle: dark ? #262b33 : #eef1f5;
-    out property <color> hover: dark ? #22272f : #f4f6f9;
-    out property <color> selected: dark ? #4a2430 : #fbe9ed;
+    // Ambient backdrop and glass surfaces. Text tokens keep at least 4.5:1 on
+    // the effective surfaces, and white keeps 4.5:1 on each primary state.
+    out property <color> bg: dark ? #0b0e15 : #edf0f7;
+    out property <color> bg-start: dark ? #0c0f17 : #f4f7fc;
+    out property <color> bg-end: dark ? #131722 : #eef1f8;
+    out property <color> glow-a: dark ? #7c2e4655 : #ffc2cfa8;
+    out property <color> glow-b: dark ? #314a7a44 : #c5dcffb8;
+    out property <color> glow-c: dark ? #6a3a1f44 : #ffe6c9a6;
+    out property <color> sidebar: dark ? #0f131c : #f9fbff;
+    out property <color> surface: dark ? #171d2ab0 : #ffffff9c;
+    out property <color> surface-strong: dark ? #1a2130f0 : #fffffff2;
+    out property <color> subtle: dark ? #222a3a9c : #f1f4faa8;
+    out property <color> hover: dark ? #2a3447b8 : #ffffffb0;
+    out property <color> selected: dark ? #4a2430c8 : #fbe9edc0;
     // Soft accent behind row icons, so groups read as one family without competing with buttons.
-    out property <color> tint: dark ? #352026 : #fceff2;
-    out property <color> line: dark ? #2e343e : #e2e6ed;
-    out property <color> ink: dark ? #e9edf3 : #111827;
-    out property <color> muted: dark ? #a0a9b8 : #556074;
+    out property <color> tint: dark ? #3a2128a8 : #fceff2b8;
+    out property <color> line: dark ? #8fa0bd36 : #c9d3e68c;
+    out property <color> glass-edge: dark ? #ffffff24 : #ffffffb8;
+    out property <color> glass-highlight: dark ? #ffffff10 : #ffffffc0;
+    out property <color> shadow: dark ? #00000070 : #222b4526;
+    out property <color> ink: dark ? #f1f4fa : #141821;
+    out property <color> muted: dark ? #a7b1c7 : #576075;
     // Supporting text that must stay readable, between ink and muted.
-    out property <color> secondary: dark ? #c5ccd7 : #364152;
-    out property <color> accent: dark ? #ff9aa8 : #b8324b;
+    out property <color> secondary: dark ? #cdd5e4 : #333c4c;
+    out property <color> accent: dark ? #ff8fa3 : #b8324b;
     out property <color> primary: dark ? #c2374d : #b8324b;
     out property <color> primary-hover: dark ? #b8324b : #a82a43;
     out property <color> primary-pressed: dark ? #a82a43 : #962039;
     out property <color> danger: dark ? #ff9e97 : #b42318;
     // Soft red behind a warning icon, distinct from the brand tint.
-    out property <color> danger-tint: dark ? #3b2224 : #fdecea;
+    out property <color> danger-tint: dark ? #3b2224b8 : #fdecead0;
     // Healthy and cautionary counterparts for the drive check verdict.
     out property <color> good: dark ? #7fe0a8 : #067647;
-    out property <color> good-tint: dark ? #17301f : #e7f6ee;
+    out property <color> good-tint: dark ? #17301fa8 : #e7f6eec8;
     out property <color> warn: dark ? #fdb36a : #93370d;
-    out property <color> warn-tint: dark ? #3a2a16 : #fef4e6;
+    out property <color> warn-tint: dark ? #3a2a16a8 : #fef4e6cc;
     // Filled Stop buttons. White text keeps at least 4.5:1 on each state, and
     // the dark fill keeps 3:1 against the card it sits on.
     out property <color> stop: dark ? #d13c30 : #c42b1c;
@@ -182,7 +195,7 @@ export global Palette {
 }
 // Shared metrics: one control height, one radius scale, spacing in multiples of 4.
 global Metrics {
-    out property <length> control: 36px;
+    out property <length> control: 28px;
     out property <length> radius: 8px;
 }
 
@@ -213,7 +226,7 @@ component FileScrollView {
     private property <length> thumb-height: min(rail.height, max(32px, rail.height * viewport.height / max(1px, root.content-height)));
     private property <length> travel: max(0px, rail.height - root.thumb-height);
     in property <int> count;
-    in property <length> row-height: 52px;
+    in property <length> row-height: 40px;
     // The row the keyboard is on, or -1 before the keyboard has been used.
     in-out property <int> cursor: -1;
     // The cursor row's name and state, announced while the list has focus.
@@ -254,8 +267,8 @@ component FileScrollView {
                 if event.text == Key.Space { root.go(max(0, root.cursor)); root.toggled(root.cursor); return accept; }
                 if event.text == Key.Return { root.go(max(0, root.cursor)); root.activated(root.cursor); return accept; }
             }
-            if event.text == Key.DownArrow { root.content-y = max(-root.maximum, root.content-y - 52px); return accept; }
-            if event.text == Key.UpArrow { root.content-y = min(0px, root.content-y + 52px); return accept; }
+            if event.text == Key.DownArrow { root.content-y = max(-root.maximum, root.content-y - 40px); return accept; }
+            if event.text == Key.UpArrow { root.content-y = min(0px, root.content-y + 40px); return accept; }
             if event.text == Key.PageDown { root.content-y = max(-root.maximum, root.content-y - viewport.height); return accept; }
             if event.text == Key.PageUp { root.content-y = min(0px, root.content-y + viewport.height); return accept; }
             if event.text == Key.Home { root.content-y = 0px; return accept; }
@@ -325,9 +338,9 @@ component WarningNote inherits Rectangle {
     in property <string> text;
     in property <bool> wrap;
     background: Palette.danger-tint; border-radius: 6px;
-    HorizontalLayout { padding: 5px; padding-left: 8px; padding-right: 8px; spacing: 6px;
+    HorizontalLayout { padding: 4px; padding-left: 6px; padding-right: 6px; spacing: 5px;
         if !Locale.rtl : WarningIcon {}
-        Label { text: root.text; color: Palette.danger; font-size: 12px; wrap: root.wrap ? TextWrap.word-wrap : TextWrap.no-wrap; overflow: elide; vertical-alignment: center; min-width: 0px; horizontal-stretch: 1; }
+        Label { text: root.text; color: Palette.danger; font-size: 10px; wrap: root.wrap ? TextWrap.word-wrap : TextWrap.no-wrap; overflow: elide; vertical-alignment: center; min-width: 0px; horizontal-stretch: 1; }
         if Locale.rtl : WarningIcon {}
     }
 }
@@ -345,18 +358,18 @@ component VerdictBanner inherits Rectangle {
     in property <string> text;
     border-radius: 10px;
     background: root.level == 1 ? Palette.good-tint : root.level == 2 ? Palette.warn-tint : root.level == 3 ? Palette.danger-tint : Palette.tint;
-    HorizontalLayout { padding: 14px; spacing: 12px;
+    HorizontalLayout { padding: 10px; spacing: 8px;
         if !Locale.rtl : VerdictIcon { level: root.level; }
-        Label { text: root.text; color: Palette.ink; font-size: 14px; font-weight: 600; wrap: word-wrap; vertical-alignment: center; min-width: 0px; horizontal-stretch: 1; }
+        Label { text: root.text; color: Palette.ink; font-size: 12px; font-weight: 600; wrap: word-wrap; vertical-alignment: center; min-width: 0px; horizontal-stretch: 1; }
         if Locale.rtl : VerdictIcon { level: root.level; }
     }
 }
-component SectionLabel inherits Label { color: Palette.muted; font-size: 11px; font-weight: 700; letter-spacing: Locale.rtl ? 0px : 0.4px; }
-component Body inherits Label { color: Palette.muted; font-size: 13px; wrap: word-wrap; }
+component SectionLabel inherits Label { color: Palette.muted; font-size: 10px; font-weight: 700; letter-spacing: Locale.rtl ? 0px : 0.4px; }
+component Body inherits Label { color: Palette.muted; font-size: 11px; wrap: word-wrap; }
 component Divider inherits Rectangle { height: 1px; background: Palette.line; vertical-stretch: 0; }
-component Card inherits Rectangle { clip: true; background: Palette.surface; border-radius: 12px; border-width: 1px; border-color: Palette.line; }
+component Card inherits Rectangle { clip: true; background: Palette.surface; border-radius: 12px; border-width: 1px; border-color: Palette.glass-edge; drop-shadow-blur: 16px; drop-shadow-offset-y: 4px; drop-shadow-color: Palette.shadow; }
 component CheckHeading inherits Label {
-    color: Palette.ink; font-size: 15px; font-weight: 700; wrap: word-wrap; min-width: 0px;
+    color: Palette.ink; font-size: 12px; font-weight: 700; wrap: word-wrap; min-width: 0px;
 }
 component CheckFieldLabel inherits Body {
     horizontal-stretch: 0; width: 34%; min-width: 0px; font-weight: 600;
@@ -364,7 +377,7 @@ component CheckFieldLabel inherits Body {
 component CheckField inherits HorizontalLayout {
     in property <string> caption;
     in property <string> value;
-    spacing: 16px;
+    spacing: 10px;
     if !Locale.rtl && root.caption != "" : CheckFieldLabel { text: root.caption; }
     Body { text: root.value; color: Palette.ink; min-width: 0px; horizontal-stretch: 1; }
     if Locale.rtl && root.caption != "" : CheckFieldLabel { text: root.caption; }
@@ -410,8 +423,8 @@ component Action inherits Rectangle {
     out property <bool> focused: focus.has-focus;
     // Move focus here on the keyboard's behalf, so the ring shows.
     public function key-focus() { focus.focus(); focus.keyboard = true; }
-    height: Metrics.control; min-width: root.fit ? max(64px, root.preferred-width) : 64px; horizontal-stretch: 0;
-    preferred-width: caption.preferred-width + (root.icon.width > 0 ? 26px : 0px) + 30px;
+    height: Metrics.control; min-width: root.fit ? max(56px, root.preferred-width) : 56px; horizontal-stretch: 0;
+    preferred-width: caption.preferred-width + (root.icon.width > 0 ? 21px : 0px) + 20px;
     forward-focus: focus;
     accessible-role: button;
     accessible-label: root.text;
@@ -436,15 +449,15 @@ component Action inherits Rectangle {
             return reject;
         }
     }
-    Row { padding-left: 14px; padding-right: 14px; spacing: 8px;
-        if root.icon.width > 0 : Rectangle { width: 18px; height: 18px;
+    Row { padding-left: 10px; padding-right: 10px; spacing: 6px;
+        if root.icon.width > 0 : Rectangle { width: 14px; height: 14px;
             spinner := RefreshSpin {
                 running: root.spinning; visible: root.spinning;
                 width: parent.width; height: parent.height; stroke: root.filled ? white : Palette.accent;
             }
             Image { visible: !root.spinning; width: parent.width; height: parent.height; source: root.icon; colorize: root.inactive ? Palette.muted : root.filled ? white : Palette.accent; }
         }
-        caption := Label { font-size: 13px; font-weight: root.filled ? 600 : 500; min-width: 0px; horizontal-stretch: 1; overflow: elide; text: root.text; color: root.inactive ? Palette.muted : root.filled ? white : Palette.ink; vertical-alignment: center; }
+        caption := Label { font-size: 11px; font-weight: root.filled ? 600 : 500; min-width: 0px; horizontal-stretch: 1; overflow: elide; text: root.text; color: root.inactive ? Palette.muted : root.filled ? white : Palette.ink; vertical-alignment: center; }
     }
     touch := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { focus.focus(); root.activate(); } }
 }
@@ -458,7 +471,7 @@ component TickBox inherits Rectangle {
     in property <bool> enabled: true;
     in property <bool> tab-stop: true;
     callback toggled();
-    width: 18px; height: 18px; horizontal-stretch: 0; vertical-stretch: 0; border-radius: 4px;
+    width: 15px; height: 15px; horizontal-stretch: 0; vertical-stretch: 0; border-radius: 4px;
     forward-focus: focus;
     accessible-role: checkbox; accessible-label: root.label; accessible-enabled: root.enabled;
     accessible-checkable: true; accessible-checked: root.checked;
@@ -469,7 +482,7 @@ component TickBox inherits Rectangle {
     opacity: root.enabled ? 1 : 0.6;
     animate background { duration: 120ms; }
     if root.checked : Path {
-        width: 14px; height: 14px; viewbox-width: 12; viewbox-height: 12;
+        width: 12px; height: 12px; viewbox-width: 12; viewbox-height: 12;
         stroke: white; stroke-width: 2px; fill: transparent; stroke-line-cap: round; stroke-line-join: round;
         commands: "M 2.5 6.2 L 5 8.6 L 9.5 3.6";
     }
@@ -491,7 +504,7 @@ component SettingSwitch inherits Rectangle {
     in property <bool> checked;
     in property <bool> enabled: true;
     callback toggled();
-    width: 44px; height: 26px; horizontal-stretch: 0; vertical-stretch: 0;
+    width: 36px; height: 21px; horizontal-stretch: 0; vertical-stretch: 0;
     forward-focus: focus;
     accessible-role: switch; accessible-label: root.label; accessible-enabled: root.enabled;
     accessible-checkable: true; accessible-checked: root.checked;
@@ -507,7 +520,7 @@ component SettingSwitch inherits Rectangle {
     opacity: root.enabled ? 1 : 0.6;
     animate background { duration: Motion.reduce ? 0ms : 120ms; }
     Rectangle {
-        width: 18px; height: self.width; border-radius: self.width / 2;
+        width: 14px; height: self.width; border-radius: self.width / 2;
         x: root.checked != Locale.rtl ? parent.width - self.width - 4px : 4px;
         y: (parent.height - self.height) / 2;
         background: root.checked ? white : Palette.muted;
@@ -534,8 +547,8 @@ component MediaChip inherits Rectangle {
     in property <bool> checked;
     in property <bool> enabled: true;
     callback toggled();
-    preferred-width: caption.preferred-width + 24px;
-    horizontal-stretch: 0; height: 28px; border-radius: 14px;
+    preferred-width: caption.preferred-width + 18px;
+    horizontal-stretch: 0; height: 23px; border-radius: 11px;
     forward-focus: focus;
     accessible-role: checkbox; accessible-label: root.label; accessible-enabled: root.enabled;
     accessible-checkable: true; accessible-checked: root.checked;
@@ -545,8 +558,8 @@ component MediaChip inherits Rectangle {
     border-color: focus.ring ? Palette.accent : root.checked ? Palette.primary : Palette.line;
     opacity: root.enabled ? 1 : 0.6;
     animate background { duration: 120ms; }
-    Row { padding-left: 12px; padding-right: 12px;
-        caption := Label { text: root.label; color: root.checked ? white : Palette.ink; font-size: 12px; }
+    Row { padding-left: 8px; padding-right: 8px;
+        caption := Label { text: root.label; color: root.checked ? white : Palette.ink; font-size: 10px; }
     }
     focus := KeyFocus { enabled: root.enabled;
         key-pressed(event) => {
@@ -568,14 +581,14 @@ component SearchField inherits Rectangle {
     height: Metrics.control;
     border-radius: Metrics.radius; background: Palette.surface;
     border-width: input.has-focus ? 2px : 1px; border-color: input.has-focus ? Palette.accent : Palette.line;
-    Row { spacing: 8px; padding-left: Locale.rtl ? 4px : 10px; padding-right: Locale.rtl ? 10px : 4px;
+    Row { spacing: 6px; padding-left: Locale.rtl ? 4px : 10px; padding-right: Locale.rtl ? 10px : 4px;
         Image { source: @image-url("icons/search.svg"); width: 16px; height: 16px; colorize: Palette.muted; }
         Rectangle { horizontal-stretch: 1; min-width: 0px; height: parent.height; clip: true;
-            if root.text == "" : Label { width: parent.width; height: parent.height; vertical-alignment: center; text: root.placeholder; color: Palette.muted; font-size: 13px; overflow: elide; }
+            if root.text == "" : Label { width: parent.width; height: parent.height; vertical-alignment: center; text: root.placeholder; color: Palette.muted; font-size: 11px; overflow: elide; }
             input := TextInput {
                 width: parent.width; height: parent.height; vertical-alignment: center;
                 horizontal-alignment: Locale.rtl ? right : left;
-                single-line: true; font-size: 13px; color: Palette.ink;
+                single-line: true; font-size: 11px; color: Palette.ink;
                 selection-background-color: Palette.selected; selection-foreground-color: Palette.ink;
                 accessible-label: root.placeholder;
                 text <=> root.text;
@@ -605,7 +618,7 @@ component NavItem inherits Rectangle {
     in property <image> icon;
     in property <bool> current;
     callback clicked();
-    min-height: 40px; vertical-stretch: 0;
+    min-height: 32px; vertical-stretch: 0;
     forward-focus: focus;
     accessible-role: button;
     accessible-label: root.text;
@@ -620,9 +633,9 @@ component NavItem inherits Rectangle {
             return reject;
         }
     }
-    Row { padding: 8px; padding-left: 12px; padding-right: 12px; spacing: 12px;
-        Image { source: root.icon; width: 18px; height: 18px; colorize: root.current ? Palette.accent : Palette.muted; }
-        Label { font-size: 13px; font-weight: root.current ? 600 : 400; min-width: 0px; horizontal-stretch: 1; wrap: word-wrap; text: root.text; color: root.current ? Palette.ink : Palette.muted; vertical-alignment: center; }
+    Row { padding: 6px; padding-left: 8px; padding-right: 8px; spacing: 8px;
+        Image { source: root.icon; width: 15px; height: 15px; colorize: root.current ? Palette.accent : Palette.muted; }
+        Label { font-size: 11px; font-weight: root.current ? 600 : 400; min-width: 0px; horizontal-stretch: 1; wrap: word-wrap; text: root.text; color: root.current ? Palette.ink : Palette.muted; vertical-alignment: center; }
     }
     touch := TouchArea { mouse-cursor: pointer; clicked => { focus.focus(); root.clicked(); } }
 }
@@ -633,8 +646,8 @@ component ThemeOption inherits Rectangle {
     in property <string> label;
     in property <image> icon;
     property <bool> current: Palette.theme == root.value;
-    preferred-width: caption.preferred-width + 38px;
-    horizontal-stretch: 0; height: 30px; border-radius: 6px;
+    preferred-width: caption.preferred-width + 32px;
+    horizontal-stretch: 0; height: 24px; border-radius: 6px;
     forward-focus: focus;
     accessible-role: radio-button;
     accessible-label: root.label;
@@ -645,9 +658,9 @@ component ThemeOption inherits Rectangle {
     border-width: focus.ring ? 2px : current ? 1px : 0px;
     border-color: focus.ring ? Palette.accent : Palette.line;
     animate background { duration: 120ms; }
-    Row { spacing: 6px; padding-left: 8px; padding-right: 8px;
+    Row { spacing: 5px; padding-left: 6px; padding-right: 6px;
         Image { source: root.icon; width: 16px; height: 16px; colorize: root.current ? Palette.accent : Palette.muted; }
-        caption := Label { text: root.label; color: root.current ? Palette.ink : Palette.muted; font-size: 12px; }
+        caption := Label { text: root.label; color: root.current ? Palette.ink : Palette.muted; font-size: 10px; }
     }
     focus := KeyFocus {
         key-pressed(event) => {
@@ -660,7 +673,7 @@ component ThemeOption inherits Rectangle {
 component ThemePicker inherits Rectangle {
     preferred-width: options.preferred-width; height: Metrics.control; horizontal-stretch: 0;
     border-radius: Metrics.radius; background: Palette.subtle;
-    options := Row { padding: 3px; spacing: 3px;
+    options := Row { padding: 2px; spacing: 2px;
         ThemeOption { value: 1; label: Strings.light; icon: @image-url("icons/sun.svg"); }
         ThemeOption { value: 2; label: Strings.dark; icon: @image-url("icons/moon.svg"); }
         ThemeOption { value: 0; label: Strings.system; icon: @image-url("icons/system.svg"); }
@@ -687,7 +700,7 @@ component Choice inherits Rectangle {
     in property <bool> tint-first-icon;
     in-out property <int> current-index;
     callback selected(int);
-    height: Metrics.control; min-width: 150px; horizontal-stretch: 1;
+    height: Metrics.control; min-width: 130px; horizontal-stretch: 1;
     background: touch.has-hover ? Palette.subtle : Palette.surface; border-radius: Metrics.radius;
     border-color: focus.ring ? Palette.accent : Palette.line; border-width: focus.ring ? 2px : 1px;
     forward-focus: focus;
@@ -695,11 +708,11 @@ component Choice inherits Rectangle {
     accessible-label: model[current-index];
     accessible-expanded: popup.is-open;
     accessible-action-default => { focus.focus(); if popup.is-open { popup.close(); } else { popup.show(); } }
-    Row { padding-left: 12px; padding-right: 10px; spacing: 8px;
+    Row { padding-left: 8px; padding-right: 7px; spacing: 6px;
         if root.icons.length > root.current-index : Image { source: root.icons[root.current-index]; width: 20px; height: 15px; image-fit: contain;
             colorize: root.tint-first-icon && root.current-index == 0 ? Palette.ink : transparent;
         }
-        Label { text: root.model[root.current-index]; font-size: 13px; color: Palette.ink; overflow: elide; vertical-alignment: center; min-width: 0px; horizontal-stretch: 1; }
+        Label { text: root.model[root.current-index]; font-size: 11px; color: Palette.ink; overflow: elide; vertical-alignment: center; min-width: 0px; horizontal-stretch: 1; }
         Image { source: @image-url("icons/chevron.svg"); colorize: Palette.muted; width: 16px; height: 16px; }
     }
     callback key-handler(KeyEvent) -> EventResult;
@@ -719,21 +732,21 @@ component Choice inherits Rectangle {
     focus := KeyFocus { key-pressed(event) => { root.key-handler(event) } }
     touch := TouchArea { mouse-cursor: pointer; clicked => { focus.focus(); if popup.is-open { popup.close(); } else { popup.show(); } } }
     popup := PopupWindow {
-        y: root.height + 4px; width: root.width; height: min(320px, root.model.length * 36px + 10px);
+        y: root.height + 4px; width: root.width; height: min(280px, root.model.length * 30px + 10px);
         close-policy: close-on-click-outside;
         forward-focus: popup-focus;
         popup-focus := FocusScope { key-pressed(event) => { root.key-handler(event) }
-        Rectangle { background: Palette.surface; border-width: 1px; border-color: Palette.line; border-radius: Metrics.radius; drop-shadow-blur: 16px; drop-shadow-offset-y: 4px; drop-shadow-color: #00000040;
+        Rectangle { background: Palette.surface-strong; border-width: 1px; border-color: Palette.glass-edge; border-radius: Metrics.radius; drop-shadow-blur: 16px; drop-shadow-offset-y: 4px; drop-shadow-color: Palette.shadow;
             NativeListView { x: 5px; y: 5px; width: parent.width - 10px; height: parent.height - 10px;
                 // Opens scrolled so the current choice is in view, centred when it can be.
-                content-y: -clamp(root.current-index * 36px - (self.visible-height - 36px) / 2, 0px, max(0px, root.model.length * 36px - self.visible-height));
+                content-y: -clamp(root.current-index * 30px - (self.visible-height - 30px) / 2, 0px, max(0px, root.model.length * 30px - self.visible-height));
                 for value[index] in root.model : Rectangle {
-                    height: 36px; border-radius: 6px; background: index == root.current-index ? Palette.selected : option.has-hover ? Palette.subtle : transparent;
-                    Row { width: parent.width; height: parent.height; padding: 10px; spacing: 8px;
+                    height: 30px; border-radius: 6px; background: index == root.current-index ? Palette.selected : option.has-hover ? Palette.subtle : transparent;
+                    Row { width: parent.width; height: parent.height; padding: 7px; spacing: 6px;
                         if root.icons.length > index : Image { source: root.icons[index]; width: 20px; height: 15px; image-fit: contain;
                             colorize: root.tint-first-icon && index == 0 ? Palette.ink : transparent;
                         }
-                        Label { vertical-alignment: center; text: value; font-size: 13px; color: Palette.ink; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
+                        Label { vertical-alignment: center; text: value; font-size: 11px; color: Palette.ink; overflow: elide; min-width: 0px; horizontal-stretch: 1; }
                     }
                     option := TouchArea { mouse-cursor: pointer; clicked => { root.current-index = index; root.selected(index); popup.close(); } }
                 }
@@ -748,16 +761,16 @@ component ReleaseNotes inherits Rectangle {
     in property <[ReleaseNoteBlock]> notes;
     height: min(190px, max(48px, notes-content.preferred-height));
     border-radius: Metrics.radius;
-    background: Palette.bg;
+    background: Palette.subtle;
     ScrollView { width: parent.width; height: parent.height;
-        notes-content := VerticalLayout { padding: 12px; padding-left: Locale.rtl ? 20px : 12px; padding-right: Locale.rtl ? 12px : 20px; spacing: 8px; alignment: start;
+        notes-content := VerticalLayout { padding: 8px; padding-left: Locale.rtl ? 20px : 12px; padding-right: Locale.rtl ? 12px : 20px; spacing: 6px; alignment: start;
             if root.notes.length == 0 : Label { text: Strings.no-release-notes; color: Palette.secondary; wrap: word-wrap; }
             for block in root.notes : Label {
                 text: block.text; wrap: word-wrap; min-width: 0px;
                 color: block.kind == 1 ? Palette.ink : Palette.secondary;
-                font-size: block.kind == 1 ? 15px : 13px;
+                font-size: block.kind == 1 ? 12px : 11px;
                 font-weight: block.kind == 1 ? 700 : 400;
-                font-family: block.kind == 3 ? "DejaVu Sans Mono" : "DejaVu Sans";
+                font-family: "DejaVu Sans Mono";
             }
         }
     }
@@ -790,33 +803,33 @@ component UpdateProgress inherits Rectangle {
 
 component StepBadge inherits Rectangle {
     in property <int> number;
-    width: 32px; height: 24px; horizontal-stretch: 0; vertical-stretch: 0;
-    Rectangle { width: 24px; height: 24px; border-radius: 12px; background: Palette.selected;
-        Text { text: root.number; color: Palette.accent; font-size: 12px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
+    width: 24px; height: 18px; horizontal-stretch: 0; vertical-stretch: 0;
+    Rectangle { width: 18px; height: 18px; border-radius: 9px; background: Palette.selected;
+        Text { text: root.number; color: Palette.accent; font-size: 10px; font-weight: 700; horizontal-alignment: center; vertical-alignment: center; }
     }
 }
 
 // Settings building blocks: every row has the same icon tile, label column and trailing control edge.
-component GroupTitle inherits Label { color: Palette.muted; font-size: 12px; font-weight: 600; }
+component GroupTitle inherits Label { color: Palette.muted; font-size: 10px; font-weight: 600; }
 component IconTile inherits Rectangle {
     in property <image> icon;
     // Full-colour artwork (the app icon) is shown as is, larger and untinted.
     in property <bool> full-colour: false;
     // A warning: red on a soft red tile.
     in property <bool> danger: false;
-    width: 32px; height: 32px; border-radius: Metrics.radius; background: root.full-colour ? transparent : root.danger ? Palette.danger-tint : Palette.tint;
-    Image { source: root.icon; width: root.full-colour ? 30px : 18px; height: self.width; colorize: root.full-colour ? transparent : root.danger ? Palette.danger : Palette.accent; }
+    width: 24px; height: 24px; border-radius: Metrics.radius; background: root.full-colour ? transparent : root.danger ? Palette.danger-tint : Palette.tint;
+    Image { source: root.icon; width: root.full-colour ? 22px : 14px; height: self.width; colorize: root.full-colour ? transparent : root.danger ? Palette.danger : Palette.accent; }
 }
 component SettingRow inherits Row {
     in property <image> icon;
     in property <string> title;
     in property <string> detail;
     in property <bool> full-colour-icon: false;
-    padding: 12px; padding-left: 16px; padding-right: 16px; spacing: 12px; min-height: 60px;
+    padding: 8px; padding-left: 11px; padding-right: 11px; spacing: 8px; min-height: 44px;
     IconTile { icon: root.icon; full-colour: root.full-colour-icon; }
     VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px; alignment: center;
-        Label { text: root.title; color: Palette.ink; font-size: 13px; font-weight: 500; wrap: word-wrap; }
-        if root.detail != "" : Label { text: root.detail; color: Palette.muted; font-size: 12px; wrap: word-wrap; }
+        Label { text: root.title; color: Palette.ink; font-size: 11px; font-weight: 500; wrap: word-wrap; }
+        if root.detail != "" : Label { text: root.detail; color: Palette.muted; font-size: 10px; wrap: word-wrap; }
     }
     @children
 }
@@ -847,7 +860,7 @@ component LinkRow inherits Rectangle {
 }
 // Divider that starts at the label column, so rows read as one group.
 component RowDivider inherits Rectangle { height: 1px; vertical-stretch: 0;
-    Rectangle { x: Locale.rtl ? 16px : 60px; width: parent.width - 76px; background: Palette.line; }
+    Rectangle { x: Locale.rtl ? 10px : 44px; width: parent.width - 54px; background: Palette.line; }
 }
 
 // Centered icon + message for lists that have nothing to show yet.
@@ -858,13 +871,13 @@ component EmptyState inherits VerticalLayout {
     in property <string> action;
     in property <image> action-icon;
     callback activated();
-    alignment: center; spacing: 12px; padding: 24px;
+    alignment: center; spacing: 8px; padding: 16px;
     HorizontalLayout { alignment: center;
-        Rectangle { width: 48px; height: 48px; border-radius: 24px; background: Palette.subtle;
-            Image { source: root.icon; width: 22px; height: 22px; colorize: Palette.muted; }
+        Rectangle { width: 36px; height: 36px; border-radius: 18px; background: Palette.subtle;
+            Image { source: root.icon; width: 16px; height: 16px; colorize: Palette.muted; }
         }
     }
-    Text { text: root.text; color: Palette.muted; font-size: 13px; wrap: word-wrap; horizontal-alignment: center; }
+    Text { text: root.text; color: Palette.muted; font-size: 11px; wrap: word-wrap; horizontal-alignment: center; }
     if root.action != "" : HorizontalLayout { alignment: center; padding-top: 4px;
         Action { text: root.action; icon: root.action-icon; clicked => { root.activated(); } }
     }
@@ -881,21 +894,21 @@ component ScanStatus inherits VerticalLayout {
     in property <bool> busy;
     in property <float> progress;
     callback stop();
-    spacing: 10px;
-    Row { spacing: 12px; min-height: 28px;
-        Rectangle { width: 8px; height: 8px; border-radius: 4px; background: root.error != "" ? Palette.danger : root.busy ? Palette.primary : Palette.line; }
+    spacing: 7px;
+    Row { spacing: 8px; min-height: 28px;
+        Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: root.error != "" ? Palette.danger : root.busy ? Palette.primary : Palette.line; }
         // One steady line while busy; longer results after a scan may wrap. A zero preferred
         // width makes it take only the leftover space, so its width never follows the text.
-        headline := Label { text: root.status; color: Palette.ink; font-size: 13px; wrap: root.busy ? TextWrap.no-wrap : TextWrap.word-wrap; overflow: elide; vertical-alignment: center; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; }
-        if root.busy && root.detail != "" : Label { text: root.detail; color: Palette.secondary; font-size: 13px; vertical-alignment: center; horizontal-stretch: 0; }
-        if root.busy : Action { height: 28px; text: Strings.stop-scan; icon: @image-url("icons/stop.svg"); stop: true; clicked => { root.stop(); } }
+        headline := Label { text: root.status; color: Palette.ink; font-size: 11px; wrap: root.busy ? TextWrap.no-wrap : TextWrap.word-wrap; overflow: elide; vertical-alignment: center; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; }
+        if root.busy && root.detail != "" : Label { text: root.detail; color: Palette.secondary; font-size: 11px; vertical-alignment: center; horizontal-stretch: 0; }
+        if root.busy : Action { height: 24px; text: Strings.stop-scan; icon: @image-url("icons/stop.svg"); stop: true; clicked => { root.stop(); } }
     }
     if root.busy || root.progress > 0 : Rectangle { height: 4px; background: Palette.line; border-radius: 2px; clip: true;
         if root.busy && root.progress == 0 && !Motion.reduce : Rectangle { x: (parent.width + self.width) * mod(animation-tick() / 1ms, 1800) / 1800 - self.width; width: parent.width / 4; border-radius: 2px; background: Palette.primary; }
         if root.busy && root.progress == 0 && Motion.reduce : Rectangle { background: Palette.primary; opacity: 0.5; border-radius: 2px; }
         Rectangle { x: Locale.rtl ? parent.width - self.width : 0px; width: parent.width * root.progress; background: Palette.primary; border-radius: 2px; animate width { duration: Motion.reduce ? 0ms : 250ms; } }
     }
-    if root.error != "" : Label { text: root.error; color: Palette.danger; wrap: word-wrap; font-size: 12px; }
+    if root.error != "" : Label { text: root.error; color: Palette.danger; wrap: word-wrap; font-size: 10px; }
     if root.needs-administrator && !root.busy : Row {
         Action { text: Strings.restart-as-administrator; icon: @image-url("icons/shield.svg"); primary: true; clicked => { root.restart-as-administrator(); } }
         Rectangle { horizontal-stretch: 1; }
@@ -904,8 +917,8 @@ component ScanStatus inherits VerticalLayout {
 // System device name (nvme0n1p1, disk2s1, C:) set apart from human-readable labels.
 component DeviceTag inherits Rectangle {
     in property <string> text;
-    height: 18px; width: tag.preferred-width + 10px; border-radius: 4px; background: Palette.subtle;
-    tag := Text { text: root.text; font-family: "DejaVu Sans Mono"; font-size: 11px; color: Palette.muted; }
+    height: 14px; width: tag.preferred-width + 8px; border-radius: 4px; background: Palette.subtle;
+    tag := Text { text: root.text; font-family: "DejaVu Sans Mono"; font-size: 10px; color: Palette.muted; }
 }
 
 // One caption button of the custom title bar. Close turns red on hover, as on Windows.
@@ -914,7 +927,7 @@ component CaptionButton inherits Rectangle {
     in property <string> label;
     in property <bool> danger;
     callback clicked();
-    width: 46px; height: 36px;
+    width: 34px; height: 28px;
     forward-focus: focus;
     accessible-role: button;
     accessible-label: root.label;
@@ -933,7 +946,7 @@ component CaptionButton inherits Rectangle {
             return reject;
         }
     }
-    Image { source: root.icon; width: 16px; height: 16px; colorize: root.danger && touch.has-hover ? #ffffff : Palette.ink; }
+    Image { source: root.icon; width: 13px; height: 13px; colorize: root.danger && touch.has-hover ? #ffffff : Palette.ink; }
     touch := TouchArea { mouse-cursor: pointer; clicked => { focus.focus(); root.clicked(); } }
 }
 
@@ -944,7 +957,7 @@ component TitleBar inherits Rectangle {
     callback minimize();
     callback toggle-maximize();
     callback close();
-    height: 36px;
+    height: 28px;
     WindowMoveArea {
         TouchArea { double-clicked => { root.toggle-maximize(); } }
     }
@@ -959,11 +972,21 @@ component TitleBar inherits Rectangle {
     }
 }
 
+// Ambient aurora backdrop behind the translucent glass surfaces.
+component GlassBackdrop inherits Rectangle {
+    clip: true;
+    background: @linear-gradient(135deg, Palette.bg-start 0%, Palette.bg-end 100%);
+    Rectangle { x: -root.width * 0.18; y: -root.height * 0.35; width: root.width * 0.72; height: self.width; border-radius: self.width / 2; background: Palette.glow-a; }
+    Rectangle { x: root.width * 0.45; y: root.height * 0.06; width: root.width * 0.68; height: self.width; border-radius: self.width / 2; background: Palette.glow-b; }
+    Rectangle { x: root.width * 0.14; y: root.height * 0.62; width: root.width * 0.55; height: self.width; border-radius: self.width / 2; background: Palette.glow-c; }
+    Rectangle { x: 0px; y: 0px; width: root.width; height: 1px; background: Palette.glass-highlight; }
+}
+
 export component AppWindow inherits Window {
     title: Strings.window-title;
     icon: @image-url("../assets/icons/phnv.png");
-    preferred-width: 1160px; preferred-height: 780px; min-width: 900px; min-height: 640px;
-    background: Palette.bg; default-font-family: "DejaVu Sans"; default-font-size: 13px;
+    preferred-width: 940px; preferred-height: 660px; min-width: 860px; min-height: 600px;
+    background: Palette.bg; default-font-family: "DejaVu Sans Mono"; default-font-size: 10px;
     // Draw our own title bar (Windows, Linux). macOS keeps its native traffic lights.
     in property <bool> custom-frame: true;
     no-frame: root.custom-frame;
@@ -1096,15 +1119,16 @@ export component AppWindow inherits Window {
     in property <string> destination-path;
     callback choose-another-destination(); callback save-here-anyway(); callback cancel-destination();
     callback recover(); callback toggle-file(int); callback inspect(int); callback select-all(bool); callback filter(); callback check-update();
+    GlassBackdrop { width: root.width; height: root.height; }
     Row { cross-axis-alignment: stretch;
         // ── Sidebar ─────────────────────────────────────────────
-        Rectangle { width: 232px; background: Palette.surface;
-            VerticalLayout { padding: 16px; spacing: 4px;
+        Rectangle { width: 188px; background: Palette.sidebar; drop-shadow-blur: 22px; drop-shadow-offset-x: 4px; drop-shadow-color: Palette.shadow;
+            VerticalLayout { padding: 10px; spacing: 3px;
                 // Brand: icon and name kept together at the inline start; drags the window.
-                Rectangle { height: 36px;
-                    Row { alignment: start; spacing: 8px;
-                        Image { width: 32px; height: 32px; source: @image-url("../assets/icons/phnv-64.png"); }
-                        Label { text: Strings.phnv; color: Palette.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 0; }
+                Rectangle { height: 28px;
+                    Row { alignment: start; spacing: 7px;
+                        Image { width: 24px; height: 24px; source: @image-url("icons/hlv-logo.svg"); }
+                        Label { text: Strings.hlv; color: Palette.ink; font-size: 16px; font-weight: 700; letter-spacing: Locale.rtl ? 0px : 1.2px; vertical-alignment: center; horizontal-stretch: 0; }
                     }
                     if root.custom-frame : WindowMoveArea { }
                 }
@@ -1113,56 +1137,56 @@ export component AppWindow inherits Window {
                 NavItem { text: Strings.recovered-files; icon: @image-url("icons/files.svg"); current: root.page == 1; clicked => { root.page = 1; } }
                 NavItem { text: Strings.settings-help; icon: @image-url("icons/settings.svg"); current: root.page == 2; clicked => { root.page = 2; } }
                 Rectangle { vertical-stretch: 1; min-height: 24px; }
-                Rectangle { border-radius: 10px; background: Palette.bg; vertical-stretch: 0;
-                    VerticalLayout { padding: 12px; spacing: 6px;
-                        Row { spacing: 8px;
-                            Image { source: @image-url("icons/shield.svg"); width: 16px; height: 16px; colorize: Palette.accent; }
-                            Label { text: Strings.read-only-by-design; color: Palette.ink; font-size: 12px; font-weight: 600; min-width: 0px; horizontal-stretch: 1; wrap: word-wrap; }
+                Rectangle { border-radius: 10px; background: Palette.subtle; border-width: 1px; border-color: Palette.glass-edge; vertical-stretch: 0;
+                    VerticalLayout { padding: 8px; spacing: 5px;
+                        Row { spacing: 6px;
+                            Image { source: @image-url("icons/shield.svg"); width: 14px; height: 14px; colorize: Palette.accent; }
+                            Label { text: Strings.read-only-by-design; color: Palette.ink; font-size: 10px; font-weight: 600; min-width: 0px; horizontal-stretch: 1; wrap: word-wrap; }
                         }
-                        Label { text: Strings.scanning-only-reads; color: Palette.secondary; wrap: word-wrap; font-size: 12px; }
+                        Label { text: Strings.scanning-only-reads; color: Palette.secondary; wrap: word-wrap; font-size: 10px; }
                     }
                 }
                 Rectangle { height: 12px; }
                 // Footer: product and version, aligned with the card's text.
-                Row { alignment: start; spacing: 6px; padding-left: 12px; padding-right: 12px; height: 18px;
-                    Label { text: Strings.phnv; color: Palette.muted; font-size: 11px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; }
+                Row { alignment: start; spacing: 5px; padding-left: 8px; padding-right: 8px; height: 14px;
+                    Label { text: Strings.phnv; color: Palette.muted; font-size: 10px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; }
                     DeviceTag { text: "v" + root.version; }
                 }
             }
         }
         Rectangle { width: 1px; background: Palette.line; }
         // ── Page ────────────────────────────────────────────────
-        VerticalLayout { horizontal-stretch: 1; padding: 24px; padding-top: root.custom-frame ? 40px : 20px; spacing: 16px;
-            if root.page < 3 && !(root.page == 0 && root.check-panel-visible) : VerticalLayout { spacing: 4px; vertical-stretch: 0;
-                Label { text: root.page == 0 ? Strings.sources : root.page == 1 ? Strings.recovered-files : Strings.settings-help; color: Palette.ink; font-size: 24px; font-weight: 700; }
+        VerticalLayout { horizontal-stretch: 1; padding: 16px; padding-top: root.custom-frame ? 32px : 12px; spacing: 10px;
+            if root.page < 3 && !(root.page == 0 && root.check-panel-visible) : VerticalLayout { spacing: 3px; vertical-stretch: 0;
+                Label { text: root.page == 0 ? Strings.sources : root.page == 1 ? Strings.recovered-files : Strings.settings-help; color: Palette.ink; font-size: 19px; font-weight: 700; }
                 Body { text: root.page == 0 ? Strings.choose-a-drive-or-disk : root.page == 1 ? Strings.inspect-candidates-choose-your-files : Strings.appearance-updates-and-a-little; }
             }
             // The quick check and the sector viewer open on top of Sources. Each has
             // one way back, at the start of its title row: check -> Sources,
             // viewer -> check. Row mirrors in RTL, and the arrow points back there.
-            if (root.page == 0 && root.check-panel-visible) || root.page == 4 : Row { vertical-stretch: 0; spacing: 12px;
+            if (root.page == 0 && root.check-panel-visible) || root.page == 4 : Row { vertical-stretch: 0; spacing: 8px;
                 Action { text: Strings.back; quiet: true; fit: true;
                     icon: Locale.rtl ? @image-url("icons/arrow-right.svg") : @image-url("icons/arrow-left.svg");
                     clicked => { if root.page == 4 { root.page = 0; } else { root.check-panel-open = false; } }
                 }
                 VerticalLayout { spacing: 2px; horizontal-stretch: 1; min-width: 0px;
-                    Label { text: root.page == 4 ? Strings.sector-viewer : Strings.quick-check; color: Palette.ink; font-size: 24px; font-weight: 700; overflow: elide; }
-                    Label { text: root.page == 4 ? root.sector-source : root.check-overview; color: Palette.muted; font-size: 13px; overflow: elide; }
+                    Label { text: root.page == 4 ? Strings.sector-viewer : Strings.quick-check; color: Palette.ink; font-size: 19px; font-weight: 700; overflow: elide; }
+                    Label { text: root.page == 4 ? root.sector-source : root.check-overview; color: Palette.muted; font-size: 11px; overflow: elide; }
                 }
                 if root.page == 0 : Action { text: Strings.sector-viewer; fit: true; enabled: root.can-view-sectors && !root.check-running; clicked => { root.view-sectors(0, 0); } }
             }
             // Sources: pick a drive, then start the scan.
-            if root.page == 0 : VerticalLayout { vertical-stretch: 1; spacing: 12px;
+            if root.page == 0 : VerticalLayout { vertical-stretch: 1; spacing: 8px;
                 // The step that decides whether recovery works, shown where the drive is chosen.
                 // A box layout (not Row's flexbox) so the wrapped text is measured at its final width.
                 if !root.check-panel-visible : Rectangle { vertical-stretch: 0; border-radius: 10px; background: Palette.tint;
-                    HorizontalLayout { padding: 10px; padding-left: 12px; padding-right: 12px; spacing: 10px;
+                    HorizontalLayout { padding: 7px; padding-left: 8px; padding-right: 8px; spacing: 7px;
                         if !Locale.rtl : VerticalLayout { alignment: start; padding-top: 1px; Image { source: @image-url("icons/warning.svg"); width: 16px; height: 16px; colorize: Palette.accent; } }
-                        stop-using-tip := Label { text: Strings.recovery-step-list.length > 0 ? Strings.recovery-step-list[0] : ""; color: Palette.ink; font-size: 13px; font-weight: 500; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
+                        stop-using-tip := Label { text: Strings.recovery-step-list.length > 0 ? Strings.recovery-step-list[0] : ""; color: Palette.ink; font-size: 11px; font-weight: 500; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
                         if Locale.rtl : VerticalLayout { alignment: start; padding-top: 1px; Image { source: @image-url("icons/warning.svg"); width: 16px; height: 16px; colorize: Palette.accent; } }
                     }
                 }
-                if !root.check-panel-visible : Row { height: Metrics.control; cross-axis-alignment: stretch; spacing: 8px;
+                if !root.check-panel-visible : Row { height: Metrics.control; cross-axis-alignment: stretch; spacing: 6px;
                     SectionLabel { text: Strings.available-sources; vertical-alignment: center; }
                     Rectangle { horizontal-stretch: 1; height: 1px; }
                     Action { text: Strings.refresh; icon: @image-url("icons/refresh.svg");
@@ -1176,35 +1200,35 @@ export component AppWindow inherits Window {
                 // a long list fills the space and scrolls. Rows are 48px + 4px gaps,
                 // and a row with a warning is one 24px note taller.
                 if !root.check-panel-visible : Card { vertical-stretch: 1000;
-                    max-height: root.drives.length == 0 ? 220px : root.drives.length * 52px + root.drive-warnings * 24px + 12px;
+                    max-height: root.drives.length == 0 ? 160px : root.drives.length * 42px + root.drive-warnings * 20px + 10px;
                     if root.drives.length == 0 : EmptyState { text: Strings.no-drives-found-open-a; icon: @image-url("icons/drive.svg"); }
-                    if root.drives.length > 0 : ScrollView { VerticalLayout { padding: 8px; spacing: 4px; alignment: start;
+                    if root.drives.length > 0 : ScrollView { VerticalLayout { padding: 6px; spacing: 3px; alignment: start;
                         for drive[i] in root.drives : Rectangle {
                             // Entries opened from another one (an unlocked container, a volume
                             // inside it) are indented under it, with an elbow from its radio.
-                            private property <length> indent: drive.depth * 26px;
-                            height: drive.warning != "" ? 72px : 48px; border-radius: Metrics.radius;
+                            private property <length> indent: drive.depth * 20px;
+                            height: drive.warning != "" ? 60px : 40px; border-radius: Metrics.radius;
                             background: root.selected-drive == i ? Palette.selected : area.has-hover ? Palette.hover : transparent;
                             animate background { duration: 120ms; }
                             if drive.depth > 0 : Rectangle {
-                                private property <length> lead: 8px + (drive.depth - 1) * 26px + 8px;
+                                private property <length> lead: 8px + (drive.depth - 1) * 20px + 8px;
                                 // Up to the bottom of the parent's radio, or, after a sibling, to
                                 // the middle of that sibling so the trunk has no gap.
-                                private property <length> above: (root.drives[i - 1].warning != "" ? 36px : 24px)
+                                private property <length> above: (root.drives[i - 1].warning != "" ? 30px : 20px)
                                     + (root.drives[i - 1].depth < drive.depth ? -5px : 4px);
                                 x: Locale.rtl ? parent.width - self.lead - self.width : self.lead;
-                                y: -self.above; width: 14px; height: self.above + (drive.warning != "" ? 36px : 24px);
+                                y: -self.above; width: 14px; height: self.above + (drive.warning != "" ? 30px : 20px);
                                 Rectangle { x: Locale.rtl ? parent.width - 1px : 0px; y: 0px; width: 1px; height: parent.height; background: Palette.line; }
                                 Rectangle { x: 0px; y: parent.height - 1px; width: parent.width; height: 1px; background: Palette.line; }
                             }
-                            Row { padding-left: Locale.rtl ? 12px : 8px + parent.indent; padding-right: Locale.rtl ? 8px + parent.indent : 12px; spacing: 10px;
+                            Row { padding-left: Locale.rtl ? 12px : 8px + parent.indent; padding-right: Locale.rtl ? 8px + parent.indent : 12px; spacing: 7px;
                                 // The radio sits beside the label it belongs to; the whole row selects.
-                                Rectangle { width: 18px; height: 18px; border-radius: 9px; border-width: 2px;
+                                Rectangle { width: 15px; height: 15px; border-radius: 8px; border-width: 2px;
                                     border-color: root.selected-drive == i ? Palette.accent : drive.available ? Palette.muted : Palette.line;
-                                    Rectangle { visible: root.selected-drive == i; width: 8px; height: 8px; border-radius: 4px; background: Palette.primary; }
+                                    Rectangle { visible: root.selected-drive == i; width: 6px; height: 6px; border-radius: 3px; background: Palette.primary; }
                                 }
-                                Rectangle { width: 32px; height: 32px; border-radius: Metrics.radius; background: root.selected-drive == i ? Palette.surface : Palette.subtle;
-                                    Image { width: 18px; height: 18px; colorize: drive.icon == DriveIcon.locked || drive.icon == DriveIcon.unlocked || drive.icon == DriveIcon.phone ? Palette.muted : Palette.accent;
+                                Rectangle { width: 24px; height: 24px; border-radius: Metrics.radius; background: root.selected-drive == i ? Palette.surface : Palette.subtle;
+                                    Image { width: 14px; height: 14px; colorize: drive.icon == DriveIcon.locked || drive.icon == DriveIcon.unlocked || drive.icon == DriveIcon.phone ? Palette.muted : Palette.accent;
                                         source: drive.icon == DriveIcon.usb ? @image-url("icons/usb.svg")
                                             : drive.icon == DriveIcon.volume ? @image-url("icons/volume.svg")
                                             : drive.icon == DriveIcon.locked ? @image-url("icons/lock.svg")
@@ -1215,14 +1239,14 @@ export component AppWindow inherits Window {
                                     }
                                 }
                                 VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 1px; alignment: center;
-                                    Row { spacing: 6px;
-                                        Label { text: drive.name; color: drive.icon != DriveIcon.phone ? Palette.ink : Palette.muted; font-size: 14px; font-weight: 500; overflow: elide; min-width: 0px; horizontal-stretch: 0; }
+                                    Row { spacing: 5px;
+                                        Label { text: drive.name; color: drive.icon != DriveIcon.phone ? Palette.ink : Palette.muted; font-size: 12px; font-weight: 500; overflow: elide; min-width: 0px; horizontal-stretch: 0; }
                                         if drive.device != "" : DeviceTag { text: drive.device; }
-                                        Label { text: drive.size; color: Palette.muted; font-size: 12px; vertical-alignment: center; horizontal-stretch: 0; }
+                                        Label { text: drive.size; color: Palette.muted; font-size: 10px; vertical-alignment: center; horizontal-stretch: 0; }
                                         Rectangle { horizontal-stretch: 1; }
                                     }
-                                    Label { text: drive.detail; color: Palette.muted; font-size: 12px; overflow: elide; }
-                                    if drive.warning != "" : WarningNote { height: 24px; text: drive.warning; }
+                                    Label { text: drive.detail; color: Palette.muted; font-size: 10px; overflow: elide; }
+                                    if drive.warning != "" : WarningNote { height: 20px; text: drive.warning; }
                                 }
                             }
                             forward-focus: drive-focus;
@@ -1243,39 +1267,39 @@ export component AppWindow inherits Window {
                     } }
                 }
                 // Phones are listed but cannot be scanned; say why and what works instead.
-                if root.phone-connected && !root.check-panel-visible : Row { spacing: 8px; padding-left: 4px; padding-right: 4px;
+                if root.phone-connected && !root.check-panel-visible : Row { spacing: 6px; padding-left: 3px; padding-right: 3px;
                     VerticalLayout { padding-top: 1px; alignment: start; Image { source: @image-url("icons/phone.svg"); width: 16px; height: 16px; colorize: Palette.muted; } }
-                    phone-note := Label { text: Strings.phones-and-cameras-connect-for; color: Palette.secondary; font-size: 12px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
+                    phone-note := Label { text: Strings.phones-and-cameras-connect-for; color: Palette.secondary; font-size: 10px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
                 }
                 // One action bar: what will be scanned, the button that scans it, and,
                 // only while something runs or failed, the scan status.
-                if !root.check-panel-visible : Card { vertical-stretch: 0; VerticalLayout { padding: 16px; spacing: 14px;
-                    Row { spacing: 12px;
-                        VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 4px; alignment: center;
+                if !root.check-panel-visible : Card { vertical-stretch: 0; VerticalLayout { padding: 11px; spacing: 9px;
+                    Row { spacing: 8px;
+                        VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 3px; alignment: center;
                             SectionLabel { text: Strings.selected-source; }
                             if root.has-source && root.selected-drive >= 0 && root.selected-drive < root.drives.length : Label {
                                 text: root.drives[root.selected-drive].name;
-                                color: Palette.ink; font-size: 14px; font-weight: 600; overflow: elide;
+                                color: Palette.ink; font-size: 12px; font-weight: 600; overflow: elide;
                             }
-                            if root.has-source : Label { text: root.source; color: Palette.muted; font-size: 12px; overflow: elide; }
+                            if root.has-source : Label { text: root.source; color: Palette.muted; font-size: 10px; overflow: elide; }
                             // Why Start scanning is unavailable, next to it.
-                            if !root.has-source : scan-hint := Label { text: Strings.choose-a-source-above; color: Palette.secondary; font-size: 13px; wrap: word-wrap; }
+                            if !root.has-source : scan-hint := Label { text: Strings.choose-a-source-above; color: Palette.secondary; font-size: 11px; wrap: word-wrap; }
                         }
-                        Action { height: 40px; text: Strings.quick-check; icon: @image-url("icons/shield.svg"); fit: true; enabled: root.can-check && !root.check-running; clicked => { root.check-drive(); } }
-                        Action { height: 40px; text: Strings.start-scanning; icon: @image-url("icons/search.svg"); primary: true; enabled: root.can-scan; clicked => { root.scan(); } }
+                        Action { height: 30px; text: Strings.quick-check; icon: @image-url("icons/shield.svg"); fit: true; enabled: root.can-check && !root.check-running; clicked => { root.check-drive(); } }
+                        Action { height: 30px; text: Strings.start-scanning; icon: @image-url("icons/search.svg"); primary: true; enabled: root.can-scan; clicked => { root.scan(); } }
                     }
                     Divider {}
-                    VerticalLayout { spacing: 8px;
+                    VerticalLayout { spacing: 6px;
                         SectionLabel { text: Strings.file-types-to-scan-for; }
                         FlexboxLayout {
                             flex-direction: Locale.rtl ? FlexboxLayoutDirection.row-reverse : FlexboxLayoutDirection.row;
-                            flex-wrap: wrap; spacing: 6px;
+                            flex-wrap: wrap; spacing: 5px;
                             for name[i] in [Strings.pictures, Strings.documents, Strings.archives, Strings.audio, Strings.video, Strings.applications, Strings.icons] : MediaChip {
                                 label: name; checked: root.media-types[i]; enabled: !root.busy;
                                 toggled => { root.toggle-media(i); }
                             }
                         }
-                        if !root.media-types[0] && !root.media-types[1] && !root.media-types[2] && !root.media-types[3] && !root.media-types[4] && !root.media-types[5] && !root.media-types[6] : Label { text: Strings.choose-at-least-one-file-type; color: Palette.secondary; font-size: 12px; wrap: word-wrap; }
+                        if !root.media-types[0] && !root.media-types[1] && !root.media-types[2] && !root.media-types[3] && !root.media-types[4] && !root.media-types[5] && !root.media-types[6] : Label { text: Strings.choose-at-least-one-file-type; color: Palette.secondary; font-size: 10px; wrap: word-wrap; }
                     }
                     if root.busy || root.error != "" : Divider {}
                     if root.busy || root.error != "" : ScanStatus { status: root.status; detail: root.scan-detail; error: root.error; needs-administrator: root.needs-administrator; restart-as-administrator => { root.restart-as-administrator(); } busy: root.busy; progress: root.progress; stop => { root.stop(); } }
@@ -1283,24 +1307,24 @@ export component AppWindow inherits Window {
                 if !root.check-panel-visible : Rectangle { vertical-stretch: 1; }
                 if root.check-panel-visible : VerticalLayout { vertical-stretch: 1;
                     check-scroll := ScrollView { vertical-stretch: 1; horizontal-scrollbar-policy: always-off;
-                        VerticalLayout { padding-right: 20px; spacing: 12px; alignment: start;
+                        VerticalLayout { padding-right: 14px; spacing: 8px; alignment: start;
                             if !root.check-source-loading : VerdictBanner { level: root.check-verdict;
                                 text: root.check-verdict == 1 ? Strings.verdict-good : root.check-verdict == 2 ? Strings.verdict-warning : root.check-verdict == 3 ? Strings.verdict-critical : Strings.verdict-unknown;
                             }
-                            Card { vertical-stretch: 0; VerticalLayout { padding: 16px; spacing: 10px;
+                            Card { vertical-stretch: 0; VerticalLayout { padding: 11px; spacing: 7px;
                                 SectionLabel { text: Strings.selected-source; }
                                 if root.check-source-loading : Body { text: Strings.checking-drive; }
-                                for field[i] in root.check-source-details : VerticalLayout { spacing: 8px;
+                                for field[i] in root.check-source-details : VerticalLayout { spacing: 6px;
                                     Divider {}
                                     CheckField { caption: field.label; value: field.value; }
                                 }
                             } }
                             if !root.check-source-loading && root.check-health != "" : Card {
                                 vertical-stretch: 0;
-                                VerticalLayout { padding: 16px; spacing: 10px;
+                                VerticalLayout { padding: 11px; spacing: 7px;
                                     CheckHeading { text: Strings.drive-health; }
                                     Body { text: root.check-health; color: Palette.secondary; min-width: 0px; }
-                                    for field in root.check-health-details : VerticalLayout { spacing: 8px;
+                                    for field in root.check-health-details : VerticalLayout { spacing: 6px;
                                         Divider {}
                                         CheckField { caption: field.label; value: field.value; }
                                     }
@@ -1314,36 +1338,36 @@ export component AppWindow inherits Window {
                                     }
                                     if root.show-raw && root.check-raw != "" : Rectangle {
                                         background: Palette.subtle; border-radius: Metrics.radius;
-                                        VerticalLayout { padding: 12px;
-                                            Body { text: root.check-raw; color: Palette.secondary; font-family: "DejaVu Sans Mono"; font-size: 12px; horizontal-alignment: left; wrap: char-wrap; min-width: 0px; }
+                                        VerticalLayout { padding: 8px;
+                                            Body { text: root.check-raw; color: Palette.secondary; font-family: "DejaVu Sans Mono"; font-size: 10px; horizontal-alignment: left; wrap: char-wrap; min-width: 0px; }
                                         }
                                     }
                                 }
                             }
                             if !root.check-source-loading : Card {
                                 vertical-stretch: 0;
-                                VerticalLayout { padding: 16px; spacing: 10px;
+                                VerticalLayout { padding: 11px; spacing: 7px;
                                     CheckHeading { text: Strings.partition-table; }
                                     Body { text: root.check-layout; color: Palette.secondary; min-width: 0px; }
-                                    for finding[i] in root.check-findings : VerticalLayout { spacing: 8px;
+                                    for finding[i] in root.check-findings : VerticalLayout { spacing: 6px;
                                         Divider {}
-                                        HorizontalLayout { spacing: 12px;
+                                        HorizontalLayout { spacing: 8px;
                                             if Locale.rtl : Action { text: Strings.view-bytes; fit: true; enabled: !root.check-running; clicked => { root.view-sectors(2, i); } }
                                             Body { text: finding; color: Palette.ink; horizontal-stretch: 1; min-width: 0px; vertical-alignment: center; }
                                             if !Locale.rtl : Action { text: Strings.view-bytes; fit: true; enabled: !root.check-running; clicked => { root.view-sectors(2, i); } }
                                         }
                                     }
-                                    if root.check-partitions.length > 0 : VerticalLayout { spacing: 8px;
+                                    if root.check-partitions.length > 0 : VerticalLayout { spacing: 6px;
                                         Divider {}
                                         if !root.partition-loading : Choice { model: root.check-partitions; current-index <=> root.check-index; selected(i) => { root.check-index = i; root.clear-partition(); } }
-                                        Row { alignment: start; spacing: 8px; flex-wrap: wrap;
+                                        Row { alignment: start; spacing: 6px; flex-wrap: wrap;
                                             Action { text: Strings.inspect-partition; fit: true; enabled: !root.partition-loading; clicked => { root.open-partition(root.check-index); } }
                                             Action { text: Strings.partition-bytes; fit: true; enabled: !root.check-running; clicked => { root.view-sectors(1, root.check-index); } }
                                         }
                                         if root.partition-loading : Body { text: Strings.checking-drive; }
                                         if root.partition-detail != "" : Rectangle {
                                             background: Palette.subtle; border-radius: Metrics.radius;
-                                            VerticalLayout { padding: 12px;
+                                            VerticalLayout { padding: 8px;
                                                 Body { text: root.partition-detail; color: Palette.ink; min-width: 0px; }
                                             }
                                         }
@@ -1354,9 +1378,9 @@ export component AppWindow inherits Window {
                     }
                 }
             }
-            if root.page == 4 : VerticalLayout { spacing: 10px;
+            if root.page == 4 : VerticalLayout { spacing: 7px;
                 if root.sector-compare != "" : Body { text: Strings.compare-image + "  " + root.sector-compare; }
-                Row { spacing: 8px; height: Metrics.control;
+                Row { spacing: 6px; height: Metrics.control;
                     Label { text: Strings.viewer-address; color: Palette.ink; vertical-alignment: center; }
                     Rectangle { height: Metrics.control; min-width: 110px; border-radius: Metrics.radius; background: Palette.surface; border-color: address-input.has-focus ? Palette.accent : Palette.line; border-width: 1px; horizontal-stretch: 1;
                         address-input := TextInput { x: 8px; width: parent.width - 16px; height: parent.height; single-line: true; enabled: !root.check-running;
@@ -1366,7 +1390,7 @@ export component AppWindow inherits Window {
                     }
                     Action { text: Strings.jump; enabled: !root.check-running; clicked => {root.sector-navigate(0);} }
                 }
-                Row { spacing: 8px; alignment: start;
+                Row { spacing: 6px; alignment: start;
                     Action { text: Strings.compare-image; enabled: !root.check-running; clicked => { root.sector-comparison(true); } }
                     if root.sector-compare != "" : Action { text: Strings.close-comparison; enabled: !root.check-running; clicked => { root.sector-comparison(false); } }
                 }
@@ -1374,13 +1398,13 @@ export component AppWindow inherits Window {
                 Body { text: root.sector-loading ? Strings.checking-drive : root.sector-status; }
                 if root.sector-compare != "" : Body { text: Strings.byte-legend; }
                 Card { vertical-stretch: 1;
-                    ScrollView { VerticalLayout { padding: 8px; alignment: start;
-                        Text { text: root.sector-dump; font-family: "DejaVu Sans Mono"; font-size: root.width < 980px && root.sector-compare != "" ? 11px : 12px; color: Palette.ink;
+                    ScrollView { VerticalLayout { padding: 6px; alignment: start;
+                        Text { text: root.sector-dump; font-family: "DejaVu Sans Mono"; font-size: root.width < 980px && root.sector-compare != "" ? 10px : 11px; color: Palette.ink;
                             horizontal-alignment: left; wrap: no-wrap; accessible-role: text; accessible-label: root.sector-dump;
                         }
                     } }
                 }
-                Row { spacing: 8px; alignment: start;
+                Row { spacing: 6px; alignment: start;
                     Action { text: Strings.previous; enabled: root.sector-prev && !root.check-running; clicked => {root.sector-navigate(-1);} }
                     Action { text: Strings.next; enabled: root.sector-next && !root.check-running; clicked => {root.sector-navigate(1);} }
                 }
@@ -1401,23 +1425,23 @@ export component AppWindow inherits Window {
                     activated => { root.page = 0; }
                 }
             }
-            if root.page == 1 && (root.has-results || root.busy) : VerticalLayout { vertical-stretch: 1; spacing: 12px;
-                Row { height: Metrics.control; cross-axis-alignment: stretch; spacing: 12px;
+            if root.page == 1 && (root.has-results || root.busy) : VerticalLayout { vertical-stretch: 1; spacing: 8px;
+                Row { height: Metrics.control; cross-axis-alignment: stretch; spacing: 8px;
                     search := SearchField { min-width: 120px; horizontal-stretch: 1; placeholder: Strings.search-name-or-offset; text <=> root.query; edited => { root.filter(); } }
-                    Choice { horizontal-stretch: 0; width: 264px; model: [Strings.all-files, Strings.pictures, Strings.documents, Strings.archives, Strings.audio, Strings.video, Strings.applications, Strings.icons]; current-index <=> root.category; selected(_) => { root.filter(); } }
+                    Choice { horizontal-stretch: 0; width: 224px; model: [Strings.all-files, Strings.pictures, Strings.documents, Strings.archives, Strings.audio, Strings.video, Strings.applications, Strings.icons]; current-index <=> root.category; selected(_) => { root.filter(); } }
                 }
-                Row { cross-axis-alignment: stretch; vertical-stretch: 1; spacing: 12px;
+                Row { cross-axis-alignment: stretch; vertical-stretch: 1; spacing: 8px;
                     Card { horizontal-stretch: 1; min-width: 0px; VerticalLayout {
                         // List header: one "select all" box above the row boxes, with the counts
                         // under its caption. Stacked, each line gets the full width of the narrow
                         // list column, so neither is cut off in German at the compact size. They
                         // never elide; the layout tests check both stay inside the list column.
-                        Row { height: 44px; vertical-stretch: 0; padding-left: 18px; padding-right: 18px; spacing: 10px;
+                        Row { height: 34px; vertical-stretch: 0; padding-left: 10px; padding-right: 10px; spacing: 7px;
                             TickBox { enabled: root.files.length > 0; checked: root.all-selected; label: Strings.select-all;
                                 toggled => { root.all-selected = !root.all-selected; root.select-all(root.all-selected); } }
                             VerticalLayout { horizontal-stretch: 1; alignment: center; spacing: 1px;
-                                select-all-caption := Label { text: Strings.select-all; color: root.files.length > 0 ? Palette.ink : Palette.muted; font-size: 13px; font-weight: 500; min-width: self.preferred-width; }
-                                list-summary := Label { text: root.summary; color: Palette.muted; font-size: 12px; min-width: self.preferred-width; }
+                                select-all-caption := Label { text: Strings.select-all; color: root.files.length > 0 ? Palette.ink : Palette.muted; font-size: 11px; font-weight: 500; min-width: self.preferred-width; }
+                                list-summary := Label { text: root.summary; color: Palette.muted; font-size: 10px; min-width: self.preferred-width; }
                             }
                         }
                         Divider { }
@@ -1435,14 +1459,14 @@ export component AppWindow inherits Window {
                                 }
                             }
                             if root.files.length > 0 : files-view := ListView { x: 8px; y: 6px; width: parent.width - 16px; height: parent.height - 12px;
-                                content-height: root.files.length * 52px;
+                                content-height: root.files.length * 40px;
                                 count: root.files.length;
                                 cursor-label: self.cursor >= 0 && self.cursor < root.files.length ? root.files[self.cursor].name : "";
                                 cursor-checked: self.cursor >= 0 && self.cursor < root.files.length && root.files[self.cursor].selected;
                                 moved(i) => { root.inspect(root.files[i].index); }
                                 activated(i) => { root.inspect(root.files[i].index); }
                                 toggled(i) => { root.toggle-file(root.files[i].index); }
-                                for file[i] in root.files : Rectangle { height: 52px;
+                                for file[i] in root.files : Rectangle { height: 40px;
                                     accessible-role: list-item; accessible-label: file.name;
                                     accessible-checkable: true; accessible-checked: file.selected;
                                     accessible-action-default => { root.inspect(file.index); }
@@ -1450,7 +1474,7 @@ export component AppWindow inherits Window {
                                         background: file.index == root.inspected ? Palette.selected : row.has-hover ? Palette.hover : transparent;
                                         border-width: files-view.ring && files-view.cursor == i ? 2px : 0px; border-color: Palette.accent;
                                         row := TouchArea { mouse-cursor: pointer; clicked => { files-view.cursor = i; files-view.focus(); root.inspect(file.index); } }
-                                        Row { padding-left: 10px; padding-right: 10px; spacing: 10px;
+                                        Row { padding-left: 7px; padding-right: 7px; spacing: 7px;
                                             TickBox { tab-stop: false; checked: file.selected; label: file.name; toggled => { files-view.cursor = i; files-view.focus(); root.toggle-file(file.index); } }
                                             Image { width: 20px; height: 20px; colorize: Palette.accent;
                                                 source: file.category == 1 || file.category == 7 ? @image-url("icons/photo.svg")
@@ -1465,11 +1489,11 @@ export component AppWindow inherits Window {
                                             VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px; alignment: center;
                                                 // Full name when it fits, otherwise the middle-shortened one. Both sit in a plain
                                                 // box sized by the layout, so neither text feeds back into the layout.
-                                                Rectangle { height: 16px; min-width: 0px; preferred-width: 0px;
-                                                    full-name := Label { width: parent.width; height: parent.height; vertical-alignment: center; text: file.name; color: Palette.ink; font-size: 13px; font-weight: 500; overflow: elide; visible: parent.width >= self.preferred-width; }
-                                                    Label { width: parent.width; height: parent.height; vertical-alignment: center; text: file.short; color: Palette.ink; font-size: 13px; font-weight: 500; overflow: elide; visible: !full-name.visible; }
+                                                Rectangle { height: 14px; min-width: 0px; preferred-width: 0px;
+                                                    full-name := Label { width: parent.width; height: parent.height; vertical-alignment: center; text: file.name; color: Palette.ink; font-size: 11px; font-weight: 500; overflow: elide; visible: parent.width >= self.preferred-width; }
+                                                    Label { width: parent.width; height: parent.height; vertical-alignment: center; text: file.short; color: Palette.ink; font-size: 11px; font-weight: 500; overflow: elide; visible: !full-name.visible; }
                                                 }
-                                                Label { text: file.kind + Strings.separator + file.size; color: Palette.muted; font-size: 12px; overflow: elide; min-width: 0px; preferred-width: 0px; }
+                                                Label { text: file.kind + Strings.separator + file.size; color: Palette.muted; font-size: 10px; overflow: elide; min-width: 0px; preferred-width: 0px; }
                                             }
                                         }
                                     }
@@ -1477,59 +1501,59 @@ export component AppWindow inherits Window {
                             }
                         }
                     } }
-                    Card { width: 264px; VerticalLayout { padding: 16px; spacing: 12px;
+                    Card { width: 224px; VerticalLayout { padding: 11px; spacing: 8px;
                         SectionLabel { text: Strings.file-inspector; }
-                        if root.preview.width > 0 : Rectangle { height: 132px; vertical-stretch: 0; border-radius: Metrics.radius; background: Palette.bg; clip: true;
+                        if root.preview.width > 0 : Rectangle { height: 96px; vertical-stretch: 0; border-radius: Metrics.radius; background: Palette.subtle; clip: true;
                             Image { source: root.preview; width: parent.width - 8px; height: parent.height - 8px; image-fit: contain; }
                         }
-                        if root.inspected < 0 : EmptyState { vertical-stretch: 1; padding: 8px; text: root.detail; icon: @image-url("icons/files.svg"); }
+                        if root.inspected < 0 : EmptyState { vertical-stretch: 1; padding: 6px; text: root.detail; icon: @image-url("icons/files.svg"); }
                         // The name, then each fact as a small label over its value, then notes.
                         if root.inspected >= 0 : inspector-scroll := ScrollView { vertical-stretch: 1;
                             horizontal-scrollbar-policy: always-off;
-                            VerticalLayout { spacing: 10px; alignment: start;
+                            VerticalLayout { spacing: 7px; alignment: start;
                                 // Leave room for the standard scrollbar, including its wider hover state.
                                 padding-right: 24px;
                                 for line in root.details : VerticalLayout { spacing: 2px;
-                                    if line.kind == 0 : Label { text: line.value; color: Palette.ink; font-size: 14px; font-weight: 600; wrap: word-wrap; }
-                                    if line.kind == 1 || line.kind == 2 : Label { text: line.label; color: Palette.muted; font-size: 12px; wrap: word-wrap; }
-                                    if line.kind == 1 : Label { text: line.value; color: Palette.ink; font-size: 13px; wrap: word-wrap; }
+                                    if line.kind == 0 : Label { text: line.value; color: Palette.ink; font-size: 12px; font-weight: 600; wrap: word-wrap; }
+                                    if line.kind == 1 || line.kind == 2 : Label { text: line.label; color: Palette.muted; font-size: 10px; wrap: word-wrap; }
+                                    if line.kind == 1 : Label { text: line.value; color: Palette.ink; font-size: 11px; wrap: word-wrap; }
                                     // Selectable, so the offset can be copied into a hex editor.
                                     if line.kind == 2 : TextInput { text: line.value; read-only: true; single-line: true;
-                                        font-size: 13px; font-family: "DejaVu Sans Mono"; color: Palette.ink;
+                                        font-size: 11px; font-family: "DejaVu Sans Mono"; color: Palette.ink;
                                         horizontal-alignment: Locale.rtl ? right : left;
                                         selection-background-color: Palette.selected; selection-foreground-color: Palette.ink;
                                         accessible-label: line.label; }
-                                    if line.kind == 3 : Label { text: line.value; color: Palette.secondary; font-size: 12px; wrap: word-wrap; }
+                                    if line.kind == 3 : Label { text: line.value; color: Palette.secondary; font-size: 10px; wrap: word-wrap; }
                                 }
                             }
                         }
-                        if root.preview-error != "" : Label { text: root.preview-error; color: Palette.danger; wrap: word-wrap; font-size: 12px; }
+                        if root.preview-error != "" : Label { text: root.preview-error; color: Palette.danger; wrap: word-wrap; font-size: 10px; }
                         Divider { }
-                        Label { text: Strings.candidates-may-be-incomplete-verify; color: Palette.muted; wrap: word-wrap; font-size: 12px; }
+                        Label { text: Strings.candidates-may-be-incomplete-verify; color: Palette.muted; wrap: word-wrap; font-size: 10px; }
                     } }
                 }
                 // Hint under the list, Recover under the inspector: same column widths as above.
-                Row { height: 40px; cross-axis-alignment: center; spacing: 12px;
-                    Row { horizontal-stretch: 1; min-width: 0px; spacing: 8px; padding-left: 4px; padding-right: 4px;
+                Row { height: 30px; cross-axis-alignment: center; spacing: 6px;
+                    Row { horizontal-stretch: 1; min-width: 0px; spacing: 6px; padding-left: 3px; padding-right: 3px;
                         // A fixed-size box, so the invisible copy inside it never affects the layout.
                         Rectangle { width: 16px; height: 16px;
                             Image { source: @image-url("icons/shield.svg"); width: 16px; height: 16px; colorize: Palette.muted; }
                             // Never drawn: its height is what the message needs at its width, which the
                             // layout tests compare with the message's 30px box.
-                            recovery-message-room := Text { opacity: 0; accessible-role: none; x: 0px; y: 0px; width: recovery-message.width; height: self.preferred-height; text: recovery-message.text; font-size: 12px; wrap: word-wrap; }
+                            recovery-message-room := Text { opacity: 0; accessible-role: none; x: 0px; y: 0px; width: recovery-message.width; height: self.preferred-height; text: recovery-message.text; font-size: 10px; wrap: word-wrap; }
                         }
                         // Recovery messages may take two lines; the row keeps its height.
                         // The latest recovery result; otherwise why Recover is unavailable, or where to save.
-                        recovery-message := Label { text: root.recovery-status != "" ? root.recovery-status : !root.can-recover && root.has-results ? Strings.tick-files-to-recover : Strings.save-to-a-different-physical-drive; color: root.recovery-status != "" ? Palette.ink : Palette.muted; font-size: 12px; vertical-alignment: center; min-width: 0px; height: 30px; horizontal-stretch: 1; wrap: word-wrap; overflow: elide; }
-                        if root.can-open-saved-folder : Action { height: 32px; fit: true; quiet: true; text: Strings.open-folder; icon: @image-url("icons/folder.svg"); clicked => { root.open-saved-folder(); } }
+                        recovery-message := Label { text: root.recovery-status != "" ? root.recovery-status : !root.can-recover && root.has-results ? Strings.tick-files-to-recover : Strings.save-to-a-different-physical-drive; color: root.recovery-status != "" ? Palette.ink : Palette.muted; font-size: 10px; vertical-alignment: center; min-width: 0px; height: 30px; horizontal-stretch: 1; wrap: word-wrap; overflow: elide; }
+                        if root.can-open-saved-folder : Action { height: 26px; fit: true; quiet: true; text: Strings.open-folder; icon: @image-url("icons/folder.svg"); clicked => { root.open-saved-folder(); } }
                     }
                     // While recovering, the same button turns red and stops the recovery.
-                    Action { width: 264px; height: 40px; text: root.recovering ? Strings.stop-recovery : Strings.recover-selected; icon: root.recovering ? @image-url("icons/stop.svg") : @image-url("icons/recover.svg"); primary: !root.recovering; stop: root.recovering; enabled: root.can-recover; clicked => { root.recover(); } }
+                    Action { width: 224px; height: 30px; text: root.recovering ? Strings.stop-recovery : Strings.recover-selected; icon: root.recovering ? @image-url("icons/stop.svg") : @image-url("icons/recover.svg"); primary: !root.recovering; stop: root.recovering; enabled: root.can-recover; clicked => { root.recover(); } }
                 }
             }
             // Settings & help: preferences, then guidance, then version and project details.
             // The scroll area reaches 16px into the page padding so its scrollbar never covers a card.
-            if root.page == 2 : Rectangle { vertical-stretch: 1; ScrollView { x: 0px; y: 0px; width: parent.width + 16px; height: parent.height; VerticalLayout { padding-right: 16px; spacing: 8px; alignment: start;
+            if root.page == 2 : Rectangle { vertical-stretch: 1; ScrollView { x: 0px; y: 0px; width: parent.width + 16px; height: parent.height; VerticalLayout { padding-right: 11px; spacing: 6px; alignment: start;
                 GroupTitle { text: Strings.updates; }
                 Card { VerticalLayout {
                     SettingRow { icon: @image-url("icons/download.svg"); title: Strings.version + " " + root.version;
@@ -1551,15 +1575,15 @@ export component AppWindow inherits Window {
                         }
                     }
                     if (root.update-available && (root.update-details-open || root.update-status != "" || root.update-blocked)) || root.update-installing : VerticalLayout {
-                        padding: 16px; padding-top: 4px;
-                        padding-left: Locale.rtl ? 16px : 60px;
-                        padding-right: Locale.rtl ? 60px : 16px;
-                        spacing: 12px;
-                        if root.update-available && (root.update-status != "" || root.update-blocked) : Row { spacing: 8px;
+                        padding: 11px; padding-top: 4px;
+                        padding-left: Locale.rtl ? 16px : 44px;
+                        padding-right: Locale.rtl ? 44px : 16px;
+                        spacing: 8px;
+                        if root.update-available && (root.update-status != "" || root.update-blocked) : Row { spacing: 6px;
                             update-feedback := Body { text: root.update-blocked ? Strings.update-after-work : root.update-status; color: Palette.secondary; min-width: 0px; horizontal-stretch: 1; }
                             if root.update-installing && root.update-progress > 0 : Label {
                                 text: round(clamp(root.update-progress, 0, 1) * 100) + "%";
-                                color: Palette.secondary; font-size: 12px; horizontal-stretch: 0;
+                                color: Palette.secondary; font-size: 10px; horizontal-stretch: 0;
                             }
                         }
                         if root.update-installing : UpdateProgress { progress: root.update-progress; status: root.update-status; }
@@ -1582,7 +1606,7 @@ export component AppWindow inherits Window {
                 GroupTitle { text: Strings.general; }
                 Card { VerticalLayout {
                     SettingRow { icon: @image-url("icons/globe.svg"); title: Strings.language;
-                        VerticalLayout { horizontal-stretch: 0; width: 220px; alignment: center; Choice { model: root.language-names; icons: root.language-flags; tint-first-icon: true; current-index <=> root.language; selected(i) => { root.change-language(i); } } }
+                        VerticalLayout { horizontal-stretch: 0; width: 190px; alignment: center; Choice { model: root.language-names; icons: root.language-flags; tint-first-icon: true; current-index <=> root.language; selected(i) => { root.change-language(i); } } }
                     }
                     RowDivider { }
                     SettingRow { icon: @image-url("icons/contrast.svg"); title: Strings.appearance;
@@ -1604,15 +1628,15 @@ export component AppWindow inherits Window {
                 } }
                 Rectangle { height: 8px; }
                 GroupTitle { text: Strings.recover-in-three-steps; }
-                Card { VerticalLayout { padding: 16px; spacing: 12px;
+                Card { VerticalLayout { padding: 11px; spacing: 8px;
                     // A box layout (not Row's flexbox) so wrapped text is measured at its final width.
-                    for step[i] in Strings.recovery-step-list : HorizontalLayout { spacing: 12px;
+                    for step[i] in Strings.recovery-step-list : HorizontalLayout { spacing: 8px;
                         if !Locale.rtl : StepBadge { number: i + 1; }
-                        Label { text: step; color: Palette.ink; font-size: 13px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; vertical-alignment: center; }
+                        Label { text: step; color: Palette.ink; font-size: 11px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; vertical-alignment: center; }
                         if Locale.rtl : StepBadge { number: i + 1; }
                     }
                     Divider { }
-                    Label { text: Strings.supported-formats; color: Palette.ink; font-size: 13px; font-weight: 600; }
+                    Label { text: Strings.supported-formats; color: Palette.ink; font-size: 11px; font-weight: 600; }
                     Body { text: Strings.photos-documents-archives-audio-video; }
                 } }
                 Rectangle { height: 8px; }
@@ -1632,7 +1656,7 @@ export component AppWindow inherits Window {
             // Status strip for Recovered files. Sources shows status inside its action bar;
             // Settings has nothing to do with scanning, so it only appears there while a scan runs or failed.
             if (root.page == 1 && root.show-status) || (root.page == 2 && (root.busy || root.error != "")) : Card { vertical-stretch: 0;
-                ScanStatus { padding: 12px; padding-left: 16px; padding-right: 16px; status: root.status; detail: root.scan-detail; error: root.error; needs-administrator: root.needs-administrator; restart-as-administrator => { root.restart-as-administrator(); } busy: root.busy; progress: root.progress; stop => { root.stop(); } }
+                ScanStatus { padding: 8px; padding-left: 11px; padding-right: 11px; status: root.status; detail: root.scan-detail; error: root.error; needs-administrator: root.needs-administrator; restart-as-administrator => { root.restart-as-administrator(); } busy: root.busy; progress: root.progress; stop => { root.stop(); } }
             }
         }
     }
@@ -1662,20 +1686,20 @@ export component AppWindow inherits Window {
         Rectangle {
         x: (parent.width - self.width) / 2;
         y: (parent.height - self.height) / 2;
-        width: min(460px, parent.width - 40px); height: min(notice-content.preferred-height, parent.height - 40px);
+        width: min(420px, parent.width - 32px); height: min(notice-content.preferred-height, parent.height - 32px);
         clip: true;
-        background: Palette.surface; border-radius: 12px; border-width: 1px; border-color: Palette.line;
-        drop-shadow-blur: 24px; drop-shadow-offset-y: 6px; drop-shadow-color: #00000050;
-        notice-content := VerticalLayout { padding: 20px; spacing: 12px;
-            Row { spacing: 12px;
+        background: Palette.surface-strong; border-radius: 13px; border-width: 1px; border-color: Palette.glass-edge;
+        drop-shadow-blur: 24px; drop-shadow-offset-y: 6px; drop-shadow-color: Palette.shadow;
+        notice-content := VerticalLayout { padding: 14px; spacing: 8px;
+            Row { spacing: 8px;
                 IconTile { icon: @image-url("icons/download.svg"); }
-                VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 4px;
-                    Label { text: root.update-title; color: Palette.ink; font-size: 16px; font-weight: 700; wrap: word-wrap; }
-                    Body { text: Strings.update-when-ready; font-size: 12px; }
+                VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 3px;
+                    Label { text: root.update-title; color: Palette.ink; font-size: 13px; font-weight: 700; wrap: word-wrap; }
+                    Body { text: Strings.update-when-ready; font-size: 10px; }
                 }
             }
             if root.update-details-open : ReleaseNotes { notes: root.update-notes; }
-            Row { spacing: 8px;
+            Row { spacing: 6px;
                 notice-notes := Action { text: root.update-details-open ? Strings.hide-details : Strings.whats-new; quiet: true; fit: true; clicked => { root.update-details-open = !root.update-details-open; } }
                 Rectangle { horizontal-stretch: 1; }
                 notice-later := Action { text: Strings.later; quiet: true; fit: true; clicked => { root.dismiss-update(); } }
@@ -1708,21 +1732,21 @@ export component AppWindow inherits Window {
         destination-card := Rectangle {
             x: (parent.width - self.width) / 2;
             y: (parent.height - self.height) / 2;
-            width: min(620px, parent.width - 40px); height: min(destination-content.preferred-height, parent.height - 40px);
+            width: min(540px, parent.width - 32px); height: min(destination-content.preferred-height, parent.height - 32px);
             clip: true;
-            background: Palette.surface; border-radius: 12px; border-width: 1px; border-color: Palette.line;
-            drop-shadow-blur: 24px; drop-shadow-offset-y: 6px; drop-shadow-color: #00000050;
-            destination-content := VerticalLayout { padding: 20px; spacing: 14px;
-                Row { spacing: 12px;
+            background: Palette.surface-strong; border-radius: 13px; border-width: 1px; border-color: Palette.glass-edge;
+            drop-shadow-blur: 24px; drop-shadow-offset-y: 6px; drop-shadow-color: Palette.shadow;
+            destination-content := VerticalLayout { padding: 14px; spacing: 9px;
+                Row { spacing: 8px;
                     IconTile { icon: @image-url("icons/warning.svg"); danger: root.destination-same-drive; }
                     VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px; alignment: center;
-                        Label { text: Strings.review-recovery-destination; color: Palette.ink; font-size: 16px; font-weight: 700; wrap: word-wrap; }
+                        Label { text: Strings.review-recovery-destination; color: Palette.ink; font-size: 13px; font-weight: 700; wrap: word-wrap; }
                         // Wrapped, not cut off: the end of the path is the folder being judged.
-                        destination-folder := Label { text: root.destination-path; color: Palette.muted; font-size: 12px; wrap: char-wrap; min-width: 0px; }
+                        destination-folder := Label { text: root.destination-path; color: Palette.muted; font-size: 10px; wrap: char-wrap; min-width: 0px; }
                     }
                 }
                 Body { text: root.destination-same-drive ? Strings.saving-here-can-overwrite : Strings.saving-to-the-same-drive; color: Palette.secondary; }
-                Row { spacing: 8px;
+                Row { spacing: 6px;
                     Rectangle { horizontal-stretch: 1; }
                     destination-cancel := Action { text: Strings.cancel; quiet: true; fit: true; clicked => { root.cancel-destination(); } }
                     if !root.destination-same-drive : Action { text: Strings.save-here-anyway; fit: true; clicked => { root.save-here-anyway(); } }
@@ -1733,9 +1757,9 @@ export component AppWindow inherits Window {
     }
     // The page column's title bar, drawn over its top padding.
     if root.custom-frame : TitleBar {
-        x: Locale.rtl ? 0px : 233px;
+        x: Locale.rtl ? 0px : 189px;
         y: 0px;
-        width: root.width - 233px;
+        width: root.width - 189px;
         maximized: root.maximized;
         minimize => { root.minimized = true; }
         toggle-maximize => { root.maximized = !root.maximized; }
