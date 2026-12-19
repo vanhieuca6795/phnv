@@ -127,7 +127,6 @@
   "Scanning for recoverable files…": "Поиск файлов для восстановления…",
   "Source changed or candidate is truncated": "Источник изменён или найденный файл обрезан",
   "Source changed since scanning. Scan it again before recovering.": "Источник изменился. Просканируйте его снова.",
-  "System": "Системный",
   "Too many files with the same recovered name": "Слишком много файлов с одним восстановленным именем",
   "USB drive": "USB-диск",
   "Phone or camera": "Телефон или камера",

@@ -127,7 +127,6 @@
   "Scanning for recoverable files…": "Wiederherstellbare Dateien werden gesucht…",
   "Source changed or candidate is truncated": "Quelle geändert oder mögliche Datei abgeschnitten",
   "Source changed since scanning. Scan it again before recovering.": "Quelle seit dem Scan geändert. Scannen Sie sie vor der Wiederherstellung erneut.",
-  "System": "System",
   "Too many files with the same recovered name": "Zu viele Dateien mit gleichem wiederhergestellten Namen",
   "USB drive": "USB-Laufwerk",
   "Phone or camera": "Smartphone oder Kamera",

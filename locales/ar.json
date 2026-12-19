@@ -127,7 +127,6 @@
   "Scanning for recoverable files…": "جارٍ البحث عن ملفات قابلة للاستعادة…",
   "Source changed or candidate is truncated": "تغير المصدر أو الملف المحتمل مبتور",
   "Source changed since scanning. Scan it again before recovering.": "تغير المصدر منذ الفحص. افحصه مجددًا قبل الاستعادة.",
-  "System": "النظام",
   "Too many files with the same recovered name": "ملفات كثيرة جدًا بنفس الاسم المستعاد",
   "USB drive": "محرك أقراص USB",
   "Phone or camera": "هاتف أو كاميرا",

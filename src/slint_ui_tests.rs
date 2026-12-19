@@ -414,7 +414,7 @@ fn recovery_scrollbar_keeps_controls_clear_and_reaches_the_last_file() {
             .next()
             .expect("previous visible file");
             assert!(
-                (last_position.y - previous.absolute_position().y - 40.0).abs() < 1.0,
+                (last_position.y - previous.absolute_position().y - 44.0).abs() < 1.0,
                 "list rows must remain spaced and virtualized"
             );
             if rtl {
@@ -1824,6 +1824,43 @@ fn user_guide_is_a_sidebar_destination_with_help_links() {
             layout_checks::assert_controls_clear(&ui, (900., 640.), code);
         });
     }
+}
+
+#[test]
+fn appearance_picker_offers_only_light_and_dark() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            renderer_name: Some("software".into()),
+            ..Default::default()
+        },
+    )))
+    .unwrap();
+    let ui = AppWindow::new().unwrap();
+    i18n::with_language(i18n::Language::Vietnamese, || ui_text::apply(&ui));
+    ui.show().unwrap();
+    ui.window().set_size(slint::PhysicalSize::new(900, 640));
+    ui.set_page(2);
+    ui.window().take_snapshot().unwrap();
+    assert_eq!(ui.global::<Palette<'_>>().get_theme(), 1);
+    assert!(!ui.global::<Palette<'_>>().get_dark());
+    let radio = |label: &str| {
+        ElementHandle::find_by_accessible_label(&ui, label)
+            .find(|item| item.accessible_role() == Some(AccessibleRole::RadioButton))
+    };
+    let light = radio("Sáng").expect("light theme option");
+    let dark = radio("Tối").expect("dark theme option");
+    assert!(
+        radio("Hệ thống").is_none(),
+        "system theme option was removed"
+    );
+    dark.invoke_accessible_default_action();
+    assert_eq!(ui.global::<Palette<'_>>().get_theme(), 2);
+    assert!(ui.global::<Palette<'_>>().get_dark());
+    light.invoke_accessible_default_action();
+    assert_eq!(ui.global::<Palette<'_>>().get_theme(), 1);
+    assert!(!ui.global::<Palette<'_>>().get_dark());
+    layout_checks::assert_controls_clear(&ui, (900., 640.), "appearance vi");
 }
 
 #[test]

@@ -8,6 +8,13 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Increased interface font sizes for comfortable reading and switched main
+  interface text to the bundled DejaVu Sans regular and bold faces for clearer
+  Vietnamese diacritics and smoother prose. Device names, offsets, raw bytes and
+  sector dumps keep DejaVu Sans Mono.
+- Simplified appearance settings to Light and Dark only, removing the System
+  option, its icon and its catalog string. The app starts in Light and switches
+  live between the two themes.
 - Renamed the product to PHNV (Phục hồi file trên thiết bị ngoại vi) across
   all eleven translation catalogs, the window title, About links, updater
   repository, native installers, package IDs and documentation

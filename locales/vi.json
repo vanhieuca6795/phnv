@@ -127,7 +127,6 @@
   "Scanning for recoverable files…": "Đang quét các tệp có thể khôi phục…",
   "Source changed or candidate is truncated": "Nguồn đã thay đổi hoặc ứng viên bị cắt cụt",
   "Source changed since scanning. Scan it again before recovering.": "Nguồn đã thay đổi kể từ khi quét. Hãy quét lại trước khi khôi phục.",
-  "System": "Hệ thống",
   "Too many files with the same recovered name": "Có quá nhiều tệp trùng tên khôi phục",
   "USB drive": "Ổ USB",
   "Phone or camera": "Điện thoại hoặc máy ảnh",

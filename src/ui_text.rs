@@ -122,7 +122,6 @@ ui_strings! {
     set_system_language => "System language",
     set_light => "Light",
     set_dark => "Dark",
-    set_system => "System",
     set_general => "General",
     set_about => "About",
     set_version => "Version",

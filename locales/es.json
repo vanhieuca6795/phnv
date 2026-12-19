@@ -127,7 +127,6 @@
   "Scanning for recoverable files…": "Buscando archivos recuperables…",
   "Source changed or candidate is truncated": "El origen cambió o el candidato está truncado",
   "Source changed since scanning. Scan it again before recovering.": "El origen cambió desde el análisis. Analízalo de nuevo antes de recuperar.",
-  "System": "Sistema",
   "Too many files with the same recovered name": "Demasiados archivos con el mismo nombre recuperado",
   "USB drive": "Unidad USB",
   "Phone or camera": "Teléfono o cámara",
