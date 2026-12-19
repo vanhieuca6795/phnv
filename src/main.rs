@@ -1256,6 +1256,7 @@ fn about_link_url(link: AboutLink) -> &'static str {
         AboutLink::Issues => "https://github.com/vanhieuca6795/phnv/issues",
         AboutLink::Releases => "https://github.com/vanhieuca6795/phnv/releases",
         AboutLink::License => "https://github.com/vanhieuca6795/phnv/blob/main/LICENSE",
+        AboutLink::Guide => "https://github.com/vanhieuca6795/phnv#readme",
     }
 }
 

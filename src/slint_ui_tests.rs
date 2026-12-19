@@ -197,7 +197,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
                     }
                     ui.window()
                         .set_size(slint::PhysicalSize::new(width, height));
-                    for page in 0..3 {
+                    for page in 0..4 {
                         ui.set_page(page);
                         std::thread::sleep(Duration::from_millis(180));
                         slint::platform::update_timers_and_animations();
@@ -1162,7 +1162,7 @@ fn layout_is_clear_and_steady_on_every_page_language_and_size() {
                     u32::from(height),
                 ));
                 let window = (f32::from(width), f32::from(height));
-                for page in 0..3 {
+                for page in 0..4 {
                     ui.set_page(page);
                     let states: [(&str, &dyn Fn() -> AppState, bool); 5] = [
                         ("first run", &first_run, false),
@@ -1752,6 +1752,7 @@ fn about_links_open_only_fixed_project_pages() {
         AboutLink::Issues,
         AboutLink::Releases,
         AboutLink::License,
+        AboutLink::Guide,
     ];
     let urls: Vec<&str> = links.into_iter().map(about_link_url).collect();
     for url in &urls {
@@ -1768,6 +1769,61 @@ fn about_links_open_only_fixed_project_pages() {
         urls.len(),
         "each About row opens its own page"
     );
+}
+
+#[test]
+fn user_guide_is_a_sidebar_destination_with_help_links() {
+    use i_slint_backend_testing::{AccessibleRole, ElementHandle};
+    slint::platform::set_platform(Box::new(i_slint_backend_testing::TestingBackend::new(
+        i_slint_backend_testing::TestingBackendOptions {
+            renderer_name: Some("software".into()),
+            ..Default::default()
+        },
+    )))
+    .unwrap();
+    let ui = AppWindow::new().unwrap();
+    i18n::with_language(i18n::Language::English, || ui_text::apply(&ui));
+    ui.show().unwrap();
+    ui.window().set_size(slint::PhysicalSize::new(900, 640));
+    let guide = ElementHandle::find_by_accessible_label(&ui, "User guide")
+        .find(|item| item.accessible_role() == Some(AccessibleRole::Button))
+        .expect("guide navigation item");
+    guide.invoke_accessible_default_action();
+    assert_eq!(ui.get_page(), 3);
+    ui.window().take_snapshot().unwrap();
+    layout_checks::assert_controls_clear(&ui, (900., 640.), "user guide");
+    // Tall enough that the help links at the end of the guide are exposed.
+    ui.window().set_size(slint::PhysicalSize::new(1160, 1600));
+    ui.window().take_snapshot().unwrap();
+    let opened = Rc::new(RefCell::new(Vec::new()));
+    let sink = Rc::clone(&opened);
+    ui.on_open_link(move |link| sink.borrow_mut().push(link));
+    let full_guide = ElementHandle::find_by_accessible_label(&ui, "Open the full guide")
+        .find(|item| item.accessible_role() == Some(AccessibleRole::Button))
+        .expect("full guide link");
+    assert!(
+        full_guide
+            .accessible_description()
+            .is_some_and(|description| !description.is_empty())
+    );
+    full_guide.invoke_accessible_default_action();
+    let report = ElementHandle::find_by_accessible_label(&ui, "Report a problem")
+        .find(|item| item.accessible_role() == Some(AccessibleRole::Button))
+        .expect("report link");
+    report.invoke_accessible_default_action();
+    assert_eq!(*opened.borrow(), [AboutLink::Guide, AboutLink::Issues]);
+    // Vietnamese and Hebrew keep the guide title and links inside the window.
+    ui.window().set_size(slint::PhysicalSize::new(900, 640));
+    for (language, code) in [
+        (i18n::Language::Vietnamese, "vi"),
+        (i18n::Language::Hebrew, "he"),
+    ] {
+        i18n::with_language(language, || {
+            ui_text::apply(&ui);
+            ui.window().take_snapshot().unwrap();
+            layout_checks::assert_controls_clear(&ui, (900., 640.), code);
+        });
+    }
 }
 
 #[test]

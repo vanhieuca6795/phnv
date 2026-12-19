@@ -36,6 +36,29 @@ export global Strings {
     in-out property <string> sources: "Sources";
     in-out property <string> recovered-files: "Recovered files";
     in-out property <string> settings-help: "Settings & help";
+    in-out property <string> user-guide: "User guide";
+    in-out property <string> guide-subtitle: "A quick walkthrough for finding and recovering your files safely.";
+    in-out property <string> guide-safety-title: "Act before the drive is reused";
+    in-out property <string> guide-safety-detail: "Deleted data stays on the drive until something new is written over it. Stop using the source drive, and save recovered files to a different physical drive.";
+    in-out property <string> recover-in-four-steps: "Recover in four steps";
+    in-out property <string> guide-step-1-title: "Stop using the drive";
+    in-out property <string> guide-step-1-detail: "Unplug the memory card, USB stick or external drive. If the files were on your computer’s main drive, do not install or save anything to it.";
+    in-out property <string> guide-step-2-title: "Choose the source";
+    in-out property <string> guide-step-2-detail: "Pick a connected drive or volume, or open a raw disk image. Unlock encrypted drives first in your system’s disk tool.";
+    in-out property <string> guide-step-3-title: "Scan and review";
+    in-out property <string> guide-step-3-detail: "Start scanning and watch results appear. Search by name or offset, filter by type, and select a file to see its details and preview. You can stop any time and keep what was found.";
+    in-out property <string> guide-step-4-title: "Recover to another drive";
+    in-out property <string> guide-step-4-detail: "Tick the files you want, choose Recover selected, and save them to a folder on a different physical drive. Open the recovered files to check they are complete.";
+    in-out property <string> guide-check-title: "Quick Drive Check and Sector viewer";
+    in-out property <string> guide-check-detail: "Use Quick Drive Check on Sources to read SMART and NVMe health, inspect the partition table, or view raw sectors. These checks are read-only and never change the drive.";
+    in-out property <string> guide-tips-title: "Good to know";
+    in-out property <string> guide-tip-1: "Scan results are kept in memory only and are cleared when PHNV closes. Recover what you need first.";
+    in-out property <string> guide-tip-2: "Some recovered files may be incomplete or have a new name when no record of the deleted file remains. Open and check them before relying on them.";
+    in-out property <string> guide-tip-3: "Files on SSDs are often erased by TRIM and cannot be recovered. Hard drives, memory cards and USB sticks give the best chance.";
+    in-out property <string> guide-tip-4: "You can use the keyboard: Tab to the results list, arrow keys to move, Space to tick a file, and Enter to inspect it.";
+    in-out property <string> guide-help-title: "More help";
+    in-out property <string> guide-help-detail: "Read the full guide and troubleshooting steps on GitHub, or report a problem if something does not work.";
+    in-out property <string> open-full-guide: "Open the full guide";
     in-out property <string> read-only-by-design: "Read-only by design";
     in-out property <string> scanning-only-reads: "Scanning only reads the drive.";
     in-out property <string> choose-a-drive-or-disk: "Choose a drive or disk image to search for deleted files.";
@@ -128,7 +151,7 @@ import { ScrollView, ListView as NativeListView, Palette as NativePalette } from
 // volume: a filesystem. locked/unlocked: an encrypted container. image: a disk image file.
 export enum DriveIcon { disk, usb, volume, locked, unlocked, image, phone }
 // Pages the About card can open. The addresses live in Rust, so the UI never hands over a URL.
-export enum AboutLink { source, issues, releases, license }
+export enum AboutLink { source, issues, releases, license, guide }
 // depth: how many listed entries this one sits inside. warning: a risk to show on the row.
 export struct DriveItem { name: string, device: string, icon: DriveIcon, detail: string, size: string, available: bool, depth: int, warning: string }
 // short: the name shortened in the middle, shown when the full name does not fit.
@@ -819,6 +842,33 @@ component StepBadge inherits Rectangle {
     }
 }
 
+// One numbered guide step: badge in the reading direction, then title and explanation.
+component GuideStepRow inherits HorizontalLayout {
+    in property <int> number;
+    in property <string> title;
+    in property <string> detail;
+    spacing: 8px;
+    if !Locale.rtl : StepBadge { number: root.number; }
+    VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px; alignment: start;
+        Label { text: root.title; color: Palette.ink; font-size: 11px; font-weight: 600; wrap: word-wrap; }
+        Body { text: root.detail; font-size: 10px; }
+    }
+    if Locale.rtl : StepBadge { number: root.number; }
+}
+
+// One practical tip: accent bullet in the reading direction, then wrapped text.
+component GuideTip inherits HorizontalLayout {
+    in property <string> text;
+    spacing: 8px;
+    if !Locale.rtl : VerticalLayout { padding-top: 5px; horizontal-stretch: 0;
+        Rectangle { width: 5px; height: 5px; border-radius: 2.5px; background: Palette.accent; }
+    }
+    Label { text: root.text; color: Palette.ink; font-size: 11px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
+    if Locale.rtl : VerticalLayout { padding-top: 5px; horizontal-stretch: 0;
+        Rectangle { width: 5px; height: 5px; border-radius: 2.5px; background: Palette.accent; }
+    }
+}
+
 // Settings building blocks: every row has the same icon tile, label column and trailing control edge.
 component GroupTitle inherits Label { color: Palette.muted; font-size: 10px; font-weight: 600; }
 component IconTile inherits Rectangle {
@@ -1148,6 +1198,7 @@ export component AppWindow inherits Window {
                 Rectangle { height: 20px; }
                 NavItem { text: Strings.sources; icon: @image-url("icons/drive.svg"); current: root.page == 0; clicked => { root.page = 0; } }
                 NavItem { text: Strings.recovered-files; icon: @image-url("icons/files.svg"); current: root.page == 1; clicked => { root.page = 1; } }
+                NavItem { text: Strings.user-guide; icon: @image-url("icons/guide.svg"); current: root.page == 3; clicked => { root.page = 3; } }
                 NavItem { text: Strings.settings-help; icon: @image-url("icons/settings.svg"); current: root.page == 2; clicked => { root.page = 2; } }
                 Rectangle { vertical-stretch: 1; min-height: 24px; }
                 Rectangle { border-radius: 10px; background: Palette.subtle; border-width: 1px; border-color: Palette.glass-edge; vertical-stretch: 0;
@@ -1170,9 +1221,9 @@ export component AppWindow inherits Window {
         Rectangle { width: 1px; background: Palette.line; }
         // ── Page ────────────────────────────────────────────────
         VerticalLayout { horizontal-stretch: 1; padding: 16px; padding-top: root.custom-frame ? 32px : 12px; spacing: 10px;
-            if root.page < 3 && !(root.page == 0 && root.check-panel-visible) : VerticalLayout { spacing: 3px; vertical-stretch: 0;
-                Label { text: root.page == 0 ? Strings.sources : root.page == 1 ? Strings.recovered-files : Strings.settings-help; color: Palette.ink; font-size: 19px; font-weight: 700; }
-                Body { text: root.page == 0 ? Strings.choose-a-drive-or-disk : root.page == 1 ? Strings.inspect-candidates-choose-your-files : Strings.appearance-updates-and-a-little; }
+            if root.page != 4 && !(root.page == 0 && root.check-panel-visible) : VerticalLayout { spacing: 3px; vertical-stretch: 0;
+                Label { text: root.page == 0 ? Strings.sources : root.page == 1 ? Strings.recovered-files : root.page == 3 ? Strings.user-guide : Strings.settings-help; color: Palette.ink; font-size: 19px; font-weight: 700; }
+                Body { text: root.page == 0 ? Strings.choose-a-drive-or-disk : root.page == 1 ? Strings.inspect-candidates-choose-your-files : root.page == 3 ? Strings.guide-subtitle : Strings.appearance-updates-and-a-little; }
             }
             // The quick check and the sector viewer open on top of Sources. Each has
             // one way back, at the start of its title row: check -> Sources,
@@ -1564,6 +1615,54 @@ export component AppWindow inherits Window {
                     Action { width: 224px; height: 30px; text: root.recovering ? Strings.stop-recovery : Strings.recover-selected; icon: root.recovering ? @image-url("icons/stop.svg") : @image-url("icons/recover.svg"); primary: !root.recovering; stop: root.recovering; enabled: root.can-recover; clicked => { root.recover(); } }
                 }
             }
+            // User guide: a compact walkthrough for recovering files safely, with
+            // diagnostics notes, practical tips and links to fuller help.
+            if root.page == 3 : Rectangle { vertical-stretch: 1; ScrollView { x: 0px; y: 0px; width: parent.width + 16px; height: parent.height; VerticalLayout { padding-right: 11px; spacing: 6px; alignment: start;
+                Rectangle { vertical-stretch: 0; border-radius: 10px; background: Palette.tint; border-width: 1px; border-color: Palette.glass-edge;
+                    HorizontalLayout { padding: 9px; spacing: 8px;
+                        if !Locale.rtl : VerticalLayout { alignment: start; padding-top: 2px; horizontal-stretch: 0; IconTile { icon: @image-url("icons/warning.svg"); danger: true; } }
+                        VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px;
+                            Label { text: Strings.guide-safety-title; color: Palette.ink; font-size: 11px; font-weight: 700; wrap: word-wrap; }
+                            Body { text: Strings.guide-safety-detail; color: Palette.secondary; font-size: 10px; }
+                        }
+                        if Locale.rtl : VerticalLayout { alignment: start; padding-top: 2px; horizontal-stretch: 0; IconTile { icon: @image-url("icons/warning.svg"); danger: true; } }
+                    }
+                }
+                Rectangle { height: 2px; }
+                GroupTitle { text: Strings.recover-in-four-steps; }
+                Card { VerticalLayout { padding: 11px; spacing: 9px;
+                    GuideStepRow { number: 1; title: Strings.guide-step-1-title; detail: Strings.guide-step-1-detail; }
+                    Divider { }
+                    GuideStepRow { number: 2; title: Strings.guide-step-2-title; detail: Strings.guide-step-2-detail; }
+                    Divider { }
+                    GuideStepRow { number: 3; title: Strings.guide-step-3-title; detail: Strings.guide-step-3-detail; }
+                    Divider { }
+                    GuideStepRow { number: 4; title: Strings.guide-step-4-title; detail: Strings.guide-step-4-detail; }
+                } }
+                Rectangle { height: 4px; }
+                GroupTitle { text: Strings.guide-check-title; }
+                Card { HorizontalLayout { padding: 11px; spacing: 9px;
+                    if !Locale.rtl : VerticalLayout { alignment: start; horizontal-stretch: 0; IconTile { icon: @image-url("icons/shield.svg"); } }
+                    Body { text: Strings.guide-check-detail; color: Palette.ink; font-size: 10px; min-width: 0px; horizontal-stretch: 1; vertical-alignment: center; }
+                    if Locale.rtl : VerticalLayout { alignment: start; horizontal-stretch: 0; IconTile { icon: @image-url("icons/shield.svg"); } }
+                } }
+                Rectangle { height: 4px; }
+                GroupTitle { text: Strings.guide-tips-title; }
+                Card { VerticalLayout { padding: 11px; spacing: 8px;
+                    GuideTip { text: Strings.guide-tip-1; }
+                    GuideTip { text: Strings.guide-tip-2; }
+                    GuideTip { text: Strings.guide-tip-3; }
+                    GuideTip { text: Strings.guide-tip-4; }
+                } }
+                Rectangle { height: 4px; }
+                GroupTitle { text: Strings.guide-help-title; }
+                Card { VerticalLayout {
+                    LinkRow { icon: @image-url("icons/github.svg"); title: Strings.open-full-guide; detail: Strings.guide-help-detail; clicked => { root.open-link(AboutLink.guide); } }
+                    RowDivider { }
+                    LinkRow { icon: @image-url("icons/bug.svg"); title: Strings.report-a-problem; detail: Strings.open-an-issue-on-github; clicked => { root.open-link(AboutLink.issues); } }
+                } }
+                Rectangle { height: 4px; }
+            } } }
             // Settings & help: preferences, then guidance, then version and project details.
             // The scroll area reaches 16px into the page padding so its scrollbar never covers a card.
             if root.page == 2 : Rectangle { vertical-stretch: 1; ScrollView { x: 0px; y: 0px; width: parent.width + 16px; height: parent.height; VerticalLayout { padding-right: 11px; spacing: 6px; alignment: start;

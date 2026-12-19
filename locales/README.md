@@ -29,6 +29,10 @@ legacy Hebrew `iw`. Unsupported locales fall back to English. The preference is
 saved in `phnv/language.json` in the platform configuration directory. Native
 file pickers use operating-system controls and language.
 
+The User guide page is translated for Vietnamese; the other catalogs keep the
+English source text for its messages, matching the normal fallback for
+untranslated text.
+
 Catalog parity, placeholder preservation, static UI coverage, mixed-direction data,
 keyboard dropdown selection, and all pages in both themes are checked by tests.
 RTL layouts also render at the compact window size. To inspect the renders:

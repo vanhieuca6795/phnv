@@ -9,7 +9,7 @@ follow [Semantic Versioning](https://semver.org/).
 ### Changed
 
 - Renamed the product to PHNV (Phục hồi file trên thiết bị ngoại vi) across
-  all ten translation catalogs, the window title, About links, updater
+  all eleven translation catalogs, the window title, About links, updater
   repository, native installers, package IDs and documentation
   (`github.com/vanhieuca6795/phnv`).
 - Replaced the application icon with a simple red-dot mark across PNG, ICO,
@@ -49,6 +49,10 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Dedicated **User guide** sidebar page with a safety reminder, four-step
+  recovery walkthrough, Quick Drive Check and Sector viewer notes, practical
+  tips, and links to the full guide and issue tracker, with a Vietnamese
+  translation.
 - `.github/workflows/security.yml` with dependency advisory checks, targeted
   Miri safety tests, and AddressSanitizer fuzz runs for all four fuzz targets.
 - Community files: `SECURITY.md`, `CONTRIBUTING.md`, issue and pull request

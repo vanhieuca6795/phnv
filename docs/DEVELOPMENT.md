@@ -12,7 +12,7 @@ A Rust desktop app for recovering file candidates from drives and raw disk image
 - **Filtered recovery:** search by filename, extension, or source offset; filter by file category. Recovery saves only selected files matching the active filters.
 - **Safe output naming:** original names from NTFS records, FAT/exFAT directory entries and ext3/ext4 journaled directory blocks when available, generated names otherwise, and numeric suffixes to avoid replacing existing files.
 - **Localization:** saved language preference, eleven matching translation catalogs, mirrored Hebrew/Arabic layouts, and isolated mixed-direction filenames and paths.
-- **Desktop interface:** Slint with light/dark appearance, SVG icons, animated controls and progress, a scrollable drive list, and an integrated recovery guide.
+- **Desktop interface:** Slint with light/dark appearance, SVG icons, animated controls and progress, a scrollable drive list, and a dedicated user guide page.
 
 ## Build and run
 
@@ -44,7 +44,7 @@ The executable is written to `target/release/phnv` (`phnv.exe` on Windows).
 3. Filter the results, then select the files to recover. The recovery count reflects the selected files currently shown.
 4. Select **Recover files…** and save to a **different physical drive**. Open the saved files to verify their contents.
 
-Open **Settings & help** in the sidebar for appearance, language, updates, and recovery guidance.
+Open **User guide** in the sidebar for step-by-step recovery, diagnostics notes, and practical tips. **Settings & help** covers appearance, language, updates, and project details.
 
 ### Drive permissions
 

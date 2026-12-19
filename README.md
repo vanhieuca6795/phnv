@@ -13,7 +13,7 @@
 
 </div>
 
-![Preview of PHNV: sources, recovered files and settings pages in light and dark appearance](docs/media/phnv-demo.gif)
+![Preview of PHNV: sources, recovered files, user guide and settings pages in light and dark appearance](docs/media/phnv-demo.gif)
 
 ## Lost files just now? Do this first
 
@@ -79,6 +79,10 @@ In **Sources**, select a drive or open a raw image and choose **Quick Drive Chec
 4. **Tick the files you want and click Recover selected.** Pick a folder on a **different drive**; PHNV warns you if the folder might be on the drive you scanned. When it's done, click **Open folder** and check the recovered files are complete.
 
 ![PHNV showing found files with search, file-type icons and the file details panel](docs/screenshots/phnv-results.png)
+
+The **User guide** page in the app repeats the safe recovery steps, explains Quick Drive Check and Sector viewer, and links to the full guide if you need more help.
+
+![PHNV User guide page with the safety reminder and four-step recovery walkthrough](docs/screenshots/phnv-guide.png)
 
 *Screenshots use sample data. They show the interface, not a promise of what will be found.*
 

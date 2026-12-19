@@ -13,7 +13,7 @@ cargo clippy --locked --target x86_64-pc-windows-gnu --all-targets -- -D warning
 ```
 
 `cargo test` runs every suite below, including the project audit and the
-headless UI renders. On 2026-12-18 it ran 266 tests in 17 suites with 5
+headless UI renders. On 2026-12-19 it ran 267 tests in 17 suites with 5
 opt-in tests ignored; all passed on Linux, formatting was clean, and Clippy
 with warnings as errors passed. CI runs the same tests and Clippy on Linux,
 Windows and macOS (see [CI](#ci)).
@@ -79,7 +79,7 @@ elide; with counts of 250,000 both must still lie inside the list column. The sc
 the list always equals a full rebuild.
 
 Headless previews (PNG files from the real Slint components, software
-rendered) cover all three pages across the preview languages, light and dark,
+rendered) cover all four pages across the preview languages, light and dark,
 including English, Hebrew, Arabic and Vietnamese:
 
 ```sh
