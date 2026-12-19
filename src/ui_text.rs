@@ -158,6 +158,7 @@ pub fn apply(ui: &AppWindow) {
     let language_flags: Vec<_> = std::iter::once(flags.get_system())
         .chain(i18n::LANGUAGE_CODES.iter().map(|&code| match code {
             "en" => flags.get_gb(),
+            "vi" => flags.get_vn(),
             "he" => flags.get_il(),
             "es" => flags.get_es(),
             "fr" => flags.get_fr(),

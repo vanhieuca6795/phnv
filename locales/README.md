@@ -2,7 +2,7 @@
 
 English message IDs live in `en.json`, with complete matching catalogs for Hebrew
 (`he`), Arabic (`ar`), Spanish (`es`), French (`fr`), German (`de`), Russian
-(`ru`), Portuguese (`pt`), Italian (`it`), and Dutch (`nl`).
+(`ru`), Portuguese (`pt`), Italian (`it`), Dutch (`nl`) and Vietnamese (`vi`).
 `ui/app.slint` exposes named localized properties; `src/ui_text.rs` fills
 them when the language changes. Status messages, file details, previews, drive
 metadata, and recovery warnings are localized at their presentation boundaries.
@@ -43,7 +43,7 @@ validation; translation wording benefits from native-speaker review.
 
 ## Add a language
 
-The language list in `languages.txt` includes 20 targets counting English.
+The language list in `languages.txt` includes 21 targets counting English.
 A locale appears in Settings and is recognized by System after its JSON catalog
 is added and the app is rebuilt. A catalog must translate every English message
 and keep its placeholders. Review the wording, especially recovery warnings,

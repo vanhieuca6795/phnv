@@ -79,8 +79,8 @@ elide; with counts of 250,000 both must still lie inside the list column. The sc
 the list always equals a full rebuild.
 
 Headless previews (PNG files from the real Slint components, software
-rendered) cover all three pages in all ten languages, light and dark, and
-English, Hebrew and Arabic at the compact size:
+rendered) cover all three pages across the preview languages, light and dark,
+including English, Hebrew, Arabic and Vietnamese:
 
 ```sh
 mkdir -p /tmp/phnv-previews

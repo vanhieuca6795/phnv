@@ -21,6 +21,12 @@ follow [Semantic Versioning](https://semver.org/).
   an ambient gradient, the bundled DejaVu Sans Mono terminal font, and an HLV
   terminal-prompt logo mark and header label. The rest of the interface keeps
   the PHNV naming.
+- Adopted the StellarHub "Orbital" observatory design tokens: deep-space dark
+  glass with a starfield and coral/ice accents, the warm Star chart paper grid
+  in light mode, top-lit glass sheen/rim edges, coral primary buttons with
+  on-accent text, and ice-blue focus rings and live progress indicators.
+- Added a complete Vietnamese (`vi`) interface catalog, flag and language
+  picker entry, bringing the interface to eleven languages.
 
 ### Fixed
 

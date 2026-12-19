@@ -2,7 +2,7 @@
   <img src="assets/icons/phnv.png" alt="PHNV app icon" width="88">
   <h1>PHNV</h1>
   <p><strong>Get back deleted photos, documents and other files.</strong></p>
-  <p>PHNV (Phục hồi file trên thiết bị ngoại vi).<br>Free, open source, and scanning never changes your drive.<br>For Windows, macOS and Linux, in 10 languages.</p>
+  <p>PHNV (Phục hồi file trên thiết bị ngoại vi).<br>Free, open source, and scanning never changes your drive.<br>For Windows, macOS and Linux, in 11 languages.</p>
   <p>Maintained by <a href="https://github.com/vanhieuca6795">Chickenzero</a>.</p>
 
 [**Download PHNV**](#download) · [Source code](https://github.com/vanhieuca6795/phnv) · [Lost files just now?](#lost-files-just-now-do-this-first) · [How to recover](#how-to-recover-your-files) · [Problems and fixes](#problems-and-fixes)

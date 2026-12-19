@@ -159,6 +159,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
     ui.show().unwrap();
     for (code, language) in [
         ("en", i18n::Language::English),
+        ("vi", i18n::Language::Vietnamese),
         ("he", i18n::Language::Hebrew),
         ("ar", i18n::Language::Arabic),
         ("es", i18n::Language::Spanish),
@@ -1146,6 +1147,7 @@ fn layout_is_clear_and_steady_on_every_page_language_and_size() {
     };
     for (code, language) in [
         ("en", i18n::Language::English),
+        ("vi", i18n::Language::Vietnamese),
         ("he", i18n::Language::Hebrew),
         ("ar", i18n::Language::Arabic),
         ("de", i18n::Language::German),
@@ -1790,6 +1792,7 @@ fn language_picker_keeps_country_flags_aligned_with_native_names() {
     assert_eq!(icons.row_data(0), Some(flags.get_system()));
     for (name, expected) in [
         ("English", flags.get_gb()),
+        ("Tiếng Việt", flags.get_vn()),
         ("עברית", flags.get_il()),
         ("Español", flags.get_es()),
         ("Français", flags.get_fr()),

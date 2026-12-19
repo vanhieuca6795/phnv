@@ -141,9 +141,9 @@ export global Locale { in-out property <bool> rtl; }
 // Set from the desktop's reduce-motion setting: spinners and sliding bars hold still.
 export global Motion { in-out property <bool> reduce; }
 
-// Design tokens. Every colour in the interface comes from here so both themes stay consistent.
-// Surfaces are translucent glass over the ambient gradient; sidebar stays opaque for
-// reliable window-edge detection and steady text contrast.
+// Design tokens adapted from the StellarHub orbital design system:
+// deep-space "Orbital" glass in dark mode and warm "Star chart" paper in light mode,
+// with coral for the primary action and ice blue for focus and live data.
 export global Palette {
     // 0 follows the system colour scheme, 1 is light, 2 is dark.
     in-out property <int> theme: 0;
@@ -151,47 +151,50 @@ export global Palette {
     // The widget style resolves the system scheme; its background tells us which one it picked.
     property <color> native-background: NativePalette.background;
     out property <bool> dark: theme == 2 || (theme == 0 && native-background.to-hsv().value < 0.5);
-    // Ambient backdrop and glass surfaces. Text tokens keep at least 4.5:1 on
-    // the effective surfaces, and white keeps 4.5:1 on each primary state.
-    out property <color> bg: dark ? #0b0e15 : #edf0f7;
-    out property <color> bg-start: dark ? #0c0f17 : #f4f7fc;
-    out property <color> bg-end: dark ? #131722 : #eef1f8;
-    out property <color> glow-a: dark ? #7c2e4655 : #ffc2cfa8;
-    out property <color> glow-b: dark ? #314a7a44 : #c5dcffb8;
-    out property <color> glow-c: dark ? #6a3a1f44 : #ffe6c9a6;
-    out property <color> sidebar: dark ? #0f131c : #f9fbff;
-    out property <color> surface: dark ? #171d2ab0 : #ffffff9c;
-    out property <color> surface-strong: dark ? #1a2130f0 : #fffffff2;
-    out property <color> subtle: dark ? #222a3a9c : #f1f4faa8;
-    out property <color> hover: dark ? #2a3447b8 : #ffffffb0;
-    out property <color> selected: dark ? #4a2430c8 : #fbe9edc0;
-    // Soft accent behind row icons, so groups read as one family without competing with buttons.
-    out property <color> tint: dark ? #3a2128a8 : #fceff2b8;
-    out property <color> line: dark ? #8fa0bd36 : #c9d3e68c;
-    out property <color> glass-edge: dark ? #ffffff24 : #ffffffb8;
-    out property <color> glass-highlight: dark ? #ffffff10 : #ffffffc0;
-    out property <color> shadow: dark ? #00000070 : #222b4526;
-    out property <color> ink: dark ? #f1f4fa : #141821;
-    out property <color> muted: dark ? #a7b1c7 : #576075;
+    // Grounds and observatory glass. Text tokens keep at least 4.5:1 on the
+    // effective surfaces; white or on-accent text keeps 4.5:1 on primary states.
+    out property <color> bg: dark ? #060A14 : #F3F0E8;
+    out property <color> bg-start: dark ? #060A14 : #F3F0E8;
+    out property <color> bg-end: dark ? #0B1222 : #F6F1EA;
+    out property <color> glow-a: dark ? #FF7A6626 : #BE3F2F0d;
+    out property <color> glow-b: dark ? #9ED6FF1f : #0E71A70d;
+    out property <color> glow-c: dark ? #9ED6FF0d : #00000000;
+    out property <color> sidebar: dark ? #060A14 : #F3F0E8;
+    out property <color> surface: dark ? #0B1222d4 : #ffffffe6;
+    out property <color> surface-strong: dark ? #0B1222f5 : #fffffff7;
+    out property <color> surface-sheen: dark ? #16243acc : #fffffff7;
+    out property <color> subtle: dark ? #9EBEF00c : #26304e0b;
+    out property <color> hover: dark ? #9EBEF016 : #26304e14;
+    out property <color> selected: dark ? #FF7A6620 : #BE3F2F1c;
+    // Soft coral behind the current selection and row icons.
+    out property <color> tint: dark ? #FF7A6614 : #BE3F2F12;
+    out property <color> line: dark ? #AAC8F51b : #26304e21;
+    out property <color> glass-edge: dark ? #AAC8F52b : #26304e24;
+    out property <color> glass-highlight: dark ? #D6E8FF14 : #ffffffF5;
+    out property <color> shadow: dark ? #0000009c : #2224342e;
+    out property <color> ink: dark ? #E9EEF7 : #141A2A;
+    out property <color> muted: dark ? #97A3BA : #454C5E;
     // Supporting text that must stay readable, between ink and muted.
-    out property <color> secondary: dark ? #cdd5e4 : #333c4c;
-    out property <color> accent: dark ? #ff8fa3 : #b8324b;
-    out property <color> primary: dark ? #c2374d : #b8324b;
-    out property <color> primary-hover: dark ? #b8324b : #a82a43;
-    out property <color> primary-pressed: dark ? #a82a43 : #962039;
-    out property <color> danger: dark ? #ff9e97 : #b42318;
-    // Soft red behind a warning icon, distinct from the brand tint.
-    out property <color> danger-tint: dark ? #3b2224b8 : #fdecead0;
+    out property <color> secondary: dark ? #c5cfe0 : #333b4a;
+    out property <color> accent: dark ? #FF7A66 : #BE3F2F;
+    out property <color> primary: dark ? #FF7A66 : #BE3F2F;
+    out property <color> primary-hover: dark ? #ff8f7d : #a93628;
+    out property <color> primary-pressed: dark ? #e96a57 : #8f2d22;
+    out property <color> on-accent: dark ? #1C0A06 : #ffffff;
+    out property <color> ice: dark ? #9ED6FF : #0E71A7;
+    out property <color> ice-soft: dark ? #9ED6FF1f : #0E71A71c;
+    out property <color> danger: dark ? #FF6B7A : #BE2D3A;
+    // Soft red behind a warning icon, distinct from the coral brand tint.
+    out property <color> danger-tint: dark ? #FF6B7A1f : #BE2D3A14;
     // Healthy and cautionary counterparts for the drive check verdict.
-    out property <color> good: dark ? #7fe0a8 : #067647;
-    out property <color> good-tint: dark ? #17301fa8 : #e7f6eec8;
-    out property <color> warn: dark ? #fdb36a : #93370d;
-    out property <color> warn-tint: dark ? #3a2a16a8 : #fef4e6cc;
-    // Filled Stop buttons. White text keeps at least 4.5:1 on each state, and
-    // the dark fill keeps 3:1 against the card it sits on.
-    out property <color> stop: dark ? #d13c30 : #c42b1c;
-    out property <color> stop-hover: dark ? #c0392b : #b42318;
-    out property <color> stop-pressed: dark ? #b8322a : #a3261a;
+    out property <color> good: dark ? #7FE0B4 : #18794E;
+    out property <color> good-tint: dark ? #7FE0B41f : #18794E14;
+    out property <color> warn: dark ? #F4C26B : #8F5C00;
+    out property <color> warn-tint: dark ? #F4C26B1f : #8F5C0014;
+    // Filled Stop buttons keep white text at 4.5:1 on each state.
+    out property <color> stop: dark ? #C03546 : #BE2D3A;
+    out property <color> stop-hover: dark ? #AD2D3D : #A92532;
+    out property <color> stop-pressed: dark ? #9A2634 : #94202B;
 }
 // Shared metrics: one control height, one radius scale, spacing in multiples of 4.
 global Metrics {
@@ -367,7 +370,13 @@ component VerdictBanner inherits Rectangle {
 component SectionLabel inherits Label { color: Palette.muted; font-size: 10px; font-weight: 700; letter-spacing: Locale.rtl ? 0px : 0.4px; }
 component Body inherits Label { color: Palette.muted; font-size: 11px; wrap: word-wrap; }
 component Divider inherits Rectangle { height: 1px; background: Palette.line; vertical-stretch: 0; }
-component Card inherits Rectangle { clip: true; background: Palette.surface; border-radius: 12px; border-width: 1px; border-color: Palette.glass-edge; drop-shadow-blur: 16px; drop-shadow-offset-y: 4px; drop-shadow-color: Palette.shadow; }
+component Card inherits Rectangle {
+    clip: true;
+    background: @linear-gradient(180deg, Palette.surface-sheen 0%, Palette.surface 36%);
+    border-radius: 12px; border-width: 1px; border-color: Palette.glass-edge;
+    drop-shadow-blur: 18px; drop-shadow-offset-y: 6px; drop-shadow-color: Palette.shadow;
+    Rectangle { x: 1px; y: 0px; width: parent.width - 2px; height: 1px; background: Palette.glass-highlight; }
+}
 component CheckHeading inherits Label {
     color: Palette.ink; font-size: 12px; font-weight: 700; wrap: word-wrap; min-width: 0px;
 }
@@ -433,7 +442,7 @@ component Action inherits Rectangle {
     accessible-action-default => { root.activate(); }
     border-radius: Metrics.radius;
     border-width: focus.ring ? 2px : root.filled || quiet ? 0px : 1px;
-    border-color: focus.ring ? Palette.accent : Palette.line;
+    border-color: focus.ring ? Palette.ice : Palette.line;
     background: root.inactive ? Palette.subtle
         : stop ? (touch.pressed ? Palette.stop-pressed : touch.has-hover ? Palette.stop-hover : Palette.stop)
         : primary ? (touch.pressed ? Palette.primary-pressed : touch.has-hover ? Palette.primary-hover : Palette.primary)
@@ -453,11 +462,11 @@ component Action inherits Rectangle {
         if root.icon.width > 0 : Rectangle { width: 14px; height: 14px;
             spinner := RefreshSpin {
                 running: root.spinning; visible: root.spinning;
-                width: parent.width; height: parent.height; stroke: root.filled ? white : Palette.accent;
+                width: parent.width; height: parent.height; stroke: root.stop ? white : root.filled ? Palette.on-accent : Palette.accent;
             }
-            Image { visible: !root.spinning; width: parent.width; height: parent.height; source: root.icon; colorize: root.inactive ? Palette.muted : root.filled ? white : Palette.accent; }
+            Image { visible: !root.spinning; width: parent.width; height: parent.height; source: root.icon; colorize: root.inactive ? Palette.muted : root.stop ? white : root.filled ? Palette.on-accent : Palette.accent; }
         }
-        caption := Label { font-size: 11px; font-weight: root.filled ? 600 : 500; min-width: 0px; horizontal-stretch: 1; overflow: elide; text: root.text; color: root.inactive ? Palette.muted : root.filled ? white : Palette.ink; vertical-alignment: center; }
+        caption := Label { font-size: 11px; font-weight: root.filled ? 600 : 500; min-width: 0px; horizontal-stretch: 1; overflow: elide; text: root.text; color: root.inactive ? Palette.muted : root.filled ? (root.stop ? white : Palette.on-accent) : Palette.ink; vertical-alignment: center; }
     }
     touch := TouchArea { enabled: root.enabled; mouse-cursor: pointer; clicked => { focus.focus(); root.activate(); } }
 }
@@ -477,13 +486,13 @@ component TickBox inherits Rectangle {
     accessible-checkable: true; accessible-checked: root.checked;
     accessible-action-default => { if root.enabled { root.toggled(); } }
     border-width: focus.ring ? 2px : root.checked ? 0px : 1.5px;
-    border-color: focus.ring ? Palette.accent : touch.has-hover ? Palette.secondary : Palette.muted;
+    border-color: focus.ring ? Palette.ice : touch.has-hover ? Palette.secondary : Palette.muted;
     background: !root.enabled ? Palette.subtle : root.checked ? (touch.has-hover ? Palette.primary-hover : Palette.primary) : Palette.surface;
     opacity: root.enabled ? 1 : 0.6;
     animate background { duration: 120ms; }
     if root.checked : Path {
         width: 12px; height: 12px; viewbox-width: 12; viewbox-height: 12;
-        stroke: white; stroke-width: 2px; fill: transparent; stroke-line-cap: round; stroke-line-join: round;
+        stroke: Palette.on-accent; stroke-width: 2px; fill: transparent; stroke-line-cap: round; stroke-line-join: round;
         commands: "M 2.5 6.2 L 5 8.6 L 9.5 3.6";
     }
     focus := KeyFocus { enabled: root.enabled && root.tab-stop;
@@ -513,7 +522,7 @@ component SettingSwitch inherits Rectangle {
 
     border-radius: self.height / 2;
     border-width: focus.ring ? 2px : root.checked ? 0px : 1px;
-    border-color: focus.ring ? Palette.accent : Palette.muted;
+    border-color: focus.ring ? Palette.ice : Palette.muted;
     background: root.checked
         ? (touch.has-hover ? Palette.primary-hover : Palette.primary)
         : (touch.has-hover ? Palette.hover : Palette.subtle);
@@ -523,7 +532,7 @@ component SettingSwitch inherits Rectangle {
         width: 14px; height: self.width; border-radius: self.width / 2;
         x: root.checked != Locale.rtl ? parent.width - self.width - 4px : 4px;
         y: (parent.height - self.height) / 2;
-        background: root.checked ? white : Palette.muted;
+        background: root.checked ? Palette.on-accent : Palette.muted;
         animate x { duration: Motion.reduce ? 0ms : 120ms; }
     }
     focus := KeyFocus { enabled: root.enabled;
@@ -555,11 +564,11 @@ component MediaChip inherits Rectangle {
     accessible-action-default => { if root.enabled { root.toggled(); } }
     background: root.checked ? Palette.primary : touch.has-hover && root.enabled ? Palette.line : Palette.surface;
     border-width: focus.ring ? 2px : 1px;
-    border-color: focus.ring ? Palette.accent : root.checked ? Palette.primary : Palette.line;
+    border-color: focus.ring ? Palette.ice : root.checked ? Palette.primary : Palette.line;
     opacity: root.enabled ? 1 : 0.6;
     animate background { duration: 120ms; }
     Row { padding-left: 8px; padding-right: 8px;
-        caption := Label { text: root.label; color: root.checked ? white : Palette.ink; font-size: 10px; }
+        caption := Label { text: root.label; color: root.checked ? Palette.on-accent : Palette.ink; font-size: 10px; }
     }
     focus := KeyFocus { enabled: root.enabled;
         key-pressed(event) => {
@@ -580,7 +589,7 @@ component SearchField inherits Rectangle {
     function clear() { input.focus(); root.text = ""; root.edited(); }
     height: Metrics.control;
     border-radius: Metrics.radius; background: Palette.surface;
-    border-width: input.has-focus ? 2px : 1px; border-color: input.has-focus ? Palette.accent : Palette.line;
+    border-width: input.has-focus ? 2px : 1px; border-color: input.has-focus ? Palette.ice : Palette.line;
     Row { spacing: 6px; padding-left: Locale.rtl ? 4px : 10px; padding-right: Locale.rtl ? 10px : 4px;
         Image { source: @image-url("icons/search.svg"); width: 16px; height: 16px; colorize: Palette.muted; }
         Rectangle { horizontal-stretch: 1; min-width: 0px; height: parent.height; clip: true;
@@ -656,7 +665,7 @@ component ThemeOption inherits Rectangle {
     accessible-action-default => { Palette.theme = root.value; }
     background: current ? Palette.surface : touch.has-hover ? Palette.line : transparent;
     border-width: focus.ring ? 2px : current ? 1px : 0px;
-    border-color: focus.ring ? Palette.accent : Palette.line;
+    border-color: focus.ring ? Palette.ice : Palette.line;
     animate background { duration: 120ms; }
     Row { spacing: 5px; padding-left: 6px; padding-right: 6px;
         Image { source: root.icon; width: 16px; height: 16px; colorize: root.current ? Palette.accent : Palette.muted; }
@@ -683,6 +692,7 @@ component ThemePicker inherits Rectangle {
 export global LanguageFlags {
     out property <image> system: @image-url("icons/globe.svg");
     out property <image> gb: @image-url("flags/gb.svg");
+    out property <image> vn: @image-url("flags/vn.svg");
     out property <image> il: @image-url("flags/il.svg");
     out property <image> es: @image-url("flags/es.svg");
     out property <image> fr: @image-url("flags/fr.svg");
@@ -702,7 +712,7 @@ component Choice inherits Rectangle {
     callback selected(int);
     height: Metrics.control; min-width: 130px; horizontal-stretch: 1;
     background: touch.has-hover ? Palette.subtle : Palette.surface; border-radius: Metrics.radius;
-    border-color: focus.ring ? Palette.accent : Palette.line; border-width: focus.ring ? 2px : 1px;
+    border-color: focus.ring ? Palette.ice : Palette.line; border-width: focus.ring ? 2px : 1px;
     forward-focus: focus;
     accessible-role: combobox;
     accessible-label: model[current-index];
@@ -797,7 +807,7 @@ component UpdateProgress inherits Rectangle {
         property <length> start: root.fraction > 0 || Motion.reduce ? 0px : (parent.width + self.width) * mod(animation-tick() / 1ms, 1800) / 1800 - self.width;
         x: Locale.rtl ? parent.width - self.width - self.start : self.start;
         border-radius: 3px;
-        background: Palette.primary;
+        background: Palette.ice;
     }
 }
 
@@ -896,7 +906,7 @@ component ScanStatus inherits VerticalLayout {
     callback stop();
     spacing: 7px;
     Row { spacing: 8px; min-height: 28px;
-        Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: root.error != "" ? Palette.danger : root.busy ? Palette.primary : Palette.line; }
+        Rectangle { width: 7px; height: 7px; border-radius: 3.5px; background: root.error != "" ? Palette.danger : root.busy ? Palette.ice : Palette.line; }
         // One steady line while busy; longer results after a scan may wrap. A zero preferred
         // width makes it take only the leftover space, so its width never follows the text.
         headline := Label { text: root.status; color: Palette.ink; font-size: 11px; wrap: root.busy ? TextWrap.no-wrap : TextWrap.word-wrap; overflow: elide; vertical-alignment: center; min-width: 0px; preferred-width: 0px; horizontal-stretch: 1; }
@@ -904,9 +914,9 @@ component ScanStatus inherits VerticalLayout {
         if root.busy : Action { height: 24px; text: Strings.stop-scan; icon: @image-url("icons/stop.svg"); stop: true; clicked => { root.stop(); } }
     }
     if root.busy || root.progress > 0 : Rectangle { height: 4px; background: Palette.line; border-radius: 2px; clip: true;
-        if root.busy && root.progress == 0 && !Motion.reduce : Rectangle { x: (parent.width + self.width) * mod(animation-tick() / 1ms, 1800) / 1800 - self.width; width: parent.width / 4; border-radius: 2px; background: Palette.primary; }
-        if root.busy && root.progress == 0 && Motion.reduce : Rectangle { background: Palette.primary; opacity: 0.5; border-radius: 2px; }
-        Rectangle { x: Locale.rtl ? parent.width - self.width : 0px; width: parent.width * root.progress; background: Palette.primary; border-radius: 2px; animate width { duration: Motion.reduce ? 0ms : 250ms; } }
+        if root.busy && root.progress == 0 && !Motion.reduce : Rectangle { x: (parent.width + self.width) * mod(animation-tick() / 1ms, 1800) / 1800 - self.width; width: parent.width / 4; border-radius: 2px; background: Palette.ice; }
+        if root.busy && root.progress == 0 && Motion.reduce : Rectangle { background: Palette.ice; opacity: 0.5; border-radius: 2px; }
+        Rectangle { x: Locale.rtl ? parent.width - self.width : 0px; width: parent.width * root.progress; background: Palette.ice; border-radius: 2px; animate width { duration: Motion.reduce ? 0ms : 250ms; } }
     }
     if root.error != "" : Label { text: root.error; color: Palette.danger; wrap: word-wrap; font-size: 10px; }
     if root.needs-administrator && !root.busy : Row {
@@ -972,13 +982,16 @@ component TitleBar inherits Rectangle {
     }
 }
 
-// Ambient aurora backdrop behind the translucent glass surfaces.
+// Observatory backdrop: deep-space stars and coral/ice atmo in dark mode,
+// a warm star-chart grid with a soft daylight wash in light mode.
 component GlassBackdrop inherits Rectangle {
     clip: true;
     background: @linear-gradient(135deg, Palette.bg-start 0%, Palette.bg-end 100%);
-    Rectangle { x: -root.width * 0.18; y: -root.height * 0.35; width: root.width * 0.72; height: self.width; border-radius: self.width / 2; background: Palette.glow-a; }
-    Rectangle { x: root.width * 0.45; y: root.height * 0.06; width: root.width * 0.68; height: self.width; border-radius: self.width / 2; background: Palette.glow-b; }
-    Rectangle { x: root.width * 0.14; y: root.height * 0.62; width: root.width * 0.55; height: self.width; border-radius: self.width / 2; background: Palette.glow-c; }
+    Image { x: -root.width * 0.02; y: -root.height * 0.02; width: root.width * 1.04; height: root.height * 1.04; source: @image-url("../assets/backdrops/starfield.png"); visible: Palette.dark; image-fit: cover; }
+    Image { x: -root.width * 0.02; y: -root.height * 0.02; width: root.width * 1.04; height: root.height * 1.04; source: @image-url("../assets/backdrops/star-grid.png"); visible: !Palette.dark; image-fit: cover; }
+    Rectangle { x: -root.width * 0.18; y: root.height * 0.45; width: root.width * 0.64; height: self.width; border-radius: self.width / 2; background: Palette.glow-a; }
+    Rectangle { x: root.width * 0.55; y: -root.height * 0.35; width: root.width * 0.62; height: self.width; border-radius: self.width / 2; background: Palette.glow-b; }
+    Rectangle { x: root.width * 0.25; y: root.height * 0.78; width: root.width * 0.45; height: self.width; border-radius: self.width / 2; background: Palette.glow-c; }
     Rectangle { x: 0px; y: 0px; width: root.width; height: 1px; background: Palette.glass-highlight; }
 }
 
@@ -1382,7 +1395,7 @@ export component AppWindow inherits Window {
                 if root.sector-compare != "" : Body { text: Strings.compare-image + "  " + root.sector-compare; }
                 Row { spacing: 6px; height: Metrics.control;
                     Label { text: Strings.viewer-address; color: Palette.ink; vertical-alignment: center; }
-                    Rectangle { height: Metrics.control; min-width: 110px; border-radius: Metrics.radius; background: Palette.surface; border-color: address-input.has-focus ? Palette.accent : Palette.line; border-width: 1px; horizontal-stretch: 1;
+                    Rectangle { height: Metrics.control; min-width: 110px; border-radius: Metrics.radius; background: Palette.surface; border-color: address-input.has-focus ? Palette.ice : Palette.line; border-width: 1px; horizontal-stretch: 1;
                         address-input := TextInput { x: 8px; width: parent.width - 16px; height: parent.height; single-line: true; enabled: !root.check-running;
                             text <=> root.sector-address; accessible-label: Strings.viewer-address; color: Palette.ink; vertical-alignment: center;
                             accepted => { root.sector-navigate(0); }

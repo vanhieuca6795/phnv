@@ -24,8 +24,8 @@ description: |
 
   The source is opened read-only. Unused-space scanning supports NTFS,
   FAT12/16/32, exFAT, ext2/3/4, and HFS+ volumes; ReFS is recognized and
-  refused. The interface supports ten languages, including Hebrew and Arabic
-  with right-to-left layouts, and light and dark themes.
+  refused. The interface supports eleven languages, including Vietnamese, Hebrew and
+  Arabic with right-to-left layouts, and light and dark themes.
 
   Physical-drive access requires connecting the storage interfaces:
 
