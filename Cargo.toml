@@ -58,7 +58,7 @@ version = "=3.27.0"
 # Compiler-enforced half of the project audit (tests/audit checks these stay on).
 [lints.rust]
 unsafe_op_in_unsafe_fn = "deny"
-# Peak tier: compiler lints that catch dead, unclear or misused code.
+# Compiler lints that catch dead, unclear or misused code.
 unused_must_use = "deny"
 unused_qualifications = "deny"
 unused_lifetimes = "deny"
@@ -73,7 +73,7 @@ unit_bindings = "deny"
 missing_debug_implementations = "deny"
 
 [lints.clippy]
-# Peak tier: whole Clippy groups. A lint here is a likely bug, not taste.
+# Whole Clippy groups. A lint here is a likely bug, not taste.
 correctness = { level = "deny", priority = -1 }
 suspicious = { level = "deny", priority = -1 }
 perf = { level = "deny", priority = -1 }
@@ -117,7 +117,7 @@ fallible_impl_from = "deny"
 get_unwrap = "deny"
 exit = "deny"
 let_underscore_must_use = "deny"
-# Peak tier, bug-catching picks from nursery and restriction.
+# Bug-catching picks from the nursery and restriction groups.
 wildcard_enum_match_arm = "deny"
 match_wildcard_for_single_variants = "deny"
 map_err_ignore = "deny"

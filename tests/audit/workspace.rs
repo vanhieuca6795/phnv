@@ -149,8 +149,6 @@ pub(crate) struct Workspace {
 const SKIP_DIRS: &[&str] = &[
     "target",
     ".git",
-    // Git-ignored tool state, including other sessions' worktrees of this repository.
-    ".claude",
     "node_modules",
     "dist",
     ".astro",

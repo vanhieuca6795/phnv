@@ -604,7 +604,7 @@ fn orphans(ws: &Workspace) -> Vec<Finding> {
 pub(crate) fn lint_policy(ws: &Workspace) -> Vec<Finding> {
     const RUST: &[&str] = &[
         "unsafe_op_in_unsafe_fn",
-        // Peak tier (references/peak-lints.md in the house skill).
+        // Strict lint tier: keep dead, unclear and misused code out.
         "unused_must_use",
         "unused_qualifications",
         "trivial_casts",
@@ -629,7 +629,7 @@ pub(crate) fn lint_policy(ws: &Workspace) -> Vec<Finding> {
         "mem_forget",
         "large_stack_arrays",
         "unreachable",
-        // Peak tier: whole groups plus the bug-catching picks.
+        // Strict lint tier: whole groups plus the bug-catching picks.
         "correctness",
         "suspicious",
         "perf",

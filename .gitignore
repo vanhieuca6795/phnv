@@ -1,10 +1,7 @@
 /target/
 /tools/target/
 /dist/
-/.agents/
 /.aws/
-/.codex/
-/.claude/
 .env
 .env.*
 *.img

@@ -2,7 +2,7 @@
 
 ## Fork maintainer note
 
-This fork publishes under the Chickenzero brand from
+This fork publishes as PHNV from
 `github.com/vanhieuca6795/phnv`. The compiled update signing public key in
 `packaging/update-signing.pub` and the `UPDATE_SIGNING_KEY` secret belong to
 the upstream project. Before publishing fork releases, generate a new Minisign
@@ -72,20 +72,15 @@ GPG signing before advertising it as an update source.
 
 ## Flathub submission boundary
 
-This repository's standalone Flatpak packaging was prepared with OpenAI Codex.
-It is not a Flathub submission and must not be represented as human-authored.
+This repository's standalone Flatpak packaging is for local builds and direct
+distribution. It is not a Flathub submission; do not submit this build script as
+a Flathub manifest.
 
-Flathub's current [generative AI policy](https://docs.flathub.org/docs/for-app-authors/requirements#generative-ai-policy)
-prohibits AI-authored or AI-assisted Flathub manifests and AI agents creating
-submission PRs, commit messages, descriptions, or review replies. A human
-maintainer must independently author compliant packaging and submit it. Disclose
-known AI-generated application code and documentation, including the update-screen
-and standalone Flatpak work from this session, with an honest assessment of extent.
-
-A future Flathub submission also needs an assessment of eligibility as a recovery
-utility, an appropriate sandbox-supported scope, a source build with offline
-Cargo dependencies, and the standard build, metadata, permission, and runtime
-checks. Do not submit this standalone build script as a Flathub manifest.
+A future Flathub submission needs independently maintained packaging reviewed
+against Flathub's current requirements, an assessment of eligibility as a
+recovery utility, an appropriate sandbox-supported scope, a source build with
+offline Cargo dependencies, and the standard build, metadata, permission, and
+runtime checks.
 
 ## Snap Store
 

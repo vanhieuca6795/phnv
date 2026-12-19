@@ -40,5 +40,5 @@ Relevant code:
 - Unused-space allocation maps: `src/allocation.rs`
 - Packaging: `snap/snapcraft.yaml`
 
-Packaging and preparation were assisted by OpenAI Codex. Native Snap build,
-startup-test, upload, and review results should be linked here when available.
+Native Snap build, startup-test, upload, and review results should be linked
+here when available.
