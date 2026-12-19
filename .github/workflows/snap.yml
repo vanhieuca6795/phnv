@@ -22,20 +22,20 @@ jobs:
           sudo snap install --dangerous "$SNAP_FILE"
           dbus-run-session -- xvfb-run -a sh -c '
             set -e
-            timeout 20 snap run reclaim > snap-smoke.log 2>&1 &
+            timeout 20 snap run phnv > snap-smoke.log 2>&1 &
             child=$!
             sleep 8
             xwininfo -root -tree > snap-windows.txt
             cat snap-windows.txt
             kill -0 "$child"
-            rg -q "Reclaim - File Recovery" snap-windows.txt
+            rg -q "PHNV - File Recovery" snap-windows.txt
             if wait "$child"; then result=0; else result=$?; fi
             test "$result" -eq 124
           '
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         if: always()
         with:
-          name: reclaim-snap
+          name: phnv-snap
           path: |
             ${{ steps.snapcraft.outputs.snap }}
             snap-smoke.log

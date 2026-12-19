@@ -1,8 +1,8 @@
-# Storage-interface declaration request for Reclaim
+# Storage-interface declaration request for PHNV
 
-Snap name: `reclaim`
+Snap name: `phnv`
 Publisher: Chickenzero (Snap Store account to register before submission)
-Source: https://github.com/vanhieuca6795/reclaim
+Source: https://github.com/vanhieuca6795/phnv
 License: MIT
 Confinement: strict
 
@@ -11,7 +11,7 @@ read-only file-recovery application. The app also declares `udisks2`,
 `hardware-observe`, `mount-observe`, and `removable-media` for user-approved
 storage access. Automatic connection is not requested.
 
-Reclaim scans NTFS, FAT12/16/32, and exFAT volumes for recoverable files. It
+PHNV scans NTFS, FAT12/16/32, and exFAT volumes for recoverable files. It
 requires partition access so it can inspect allocation metadata and scan free
 clusters. Whole disks without a supported volume layout are not silently scanned
 as if they were formatted volumes.

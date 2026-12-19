@@ -35,11 +35,11 @@ To build an executable without launching the app:
 cargo build --release --locked
 ```
 
-The executable is written to `target/release/reclaim` (`reclaim.exe` on Windows).
+The executable is written to `target/release/phnv` (`phnv.exe` on Windows).
 
 ## Recover files
 
-1. Stop writing to the affected drive. Choose the drive/volume in Reclaim, or open a raw disk image.
+1. Stop writing to the affected drive. Choose the drive/volume in PHNV, or open a raw disk image.
 2. Select **Scan Drive** or **Scan Image**. Results appear as scanning progresses. You can stop and recover the files found so far.
 3. Filter the results, then select the files to recover. The recovery count reflects the selected files currently shown.
 4. Select **Recover files…** and save to a **different physical drive**. Open the saved files to verify their contents.
@@ -48,11 +48,11 @@ Open **Settings & help** in the sidebar for appearance, language, updates, and r
 
 ### Drive permissions
 
-- **Linux:** discovery works without elevated access. If opening a block device is denied, Reclaim can request a read-only descriptor through the UDisks2 system API and the normal polkit authentication prompt. This fallback requires UDisks2, a system bus, and a polkit authentication agent. Labels and known LUKS state use optional udev metadata. Unlock encrypted volumes before refreshing.
-- **Windows:** discovery uses native storage metadata queries. Reading raw drives may require running Reclaim as administrator. Unlock BitLocker volumes first. Drive-letter volumes with multiple backing extents are omitted.
+- **Linux:** discovery works without elevated access. If opening a block device is denied, PHNV can request a read-only descriptor through the UDisks2 system API and the normal polkit authentication prompt. This fallback requires UDisks2, a system bus, and a polkit authentication agent. Labels and known LUKS state use optional udev metadata. Unlock encrypted volumes before refreshing.
+- **Windows:** discovery uses native storage metadata queries. Reading raw drives may require running PHNV as administrator. Unlock BitLocker volumes first. Drive-letter volumes with multiple backing extents are omitted.
 - **macOS:** discovery uses IOKit, Disk Arbitration, and the kernel mount table. Raw reads may require Full Disk Access and administrator privileges. Unlock encrypted volumes first.
 
-Disk images use ordinary file permissions. Reclaim does not unmount drives, unlock encrypted volumes, change device permissions, or automatically elevate itself. Scanning and export reuse the opened source handle.
+Disk images use ordinary file permissions. PHNV does not unmount drives, unlock encrypted volumes, change device permissions, or automatically elevate itself. Scanning and export reuse the opened source handle.
 
 ## Supported recovery
 
@@ -73,7 +73,7 @@ See [file-format research and coverage](FILE_FORMAT_RESEARCH.md) for primary sou
 
 ### Limits
 
-Reclaim is not a complete filesystem recovery suite. A signature match does not establish that a file was deleted or that all its contents are usable. Overwritten or TRIM-erased data cannot be reconstructed by the scanner.
+PHNV is not a complete filesystem recovery suite. A signature match does not establish that a file was deleted or that all its contents are usable. Overwritten or TRIM-erased data cannot be reconstructed by the scanner.
 
 - Whole-file carving probes are capped at 64 MiB. WAV, AVI, AIFF, AIFC and AU can exceed that threshold using declared lengths, and MP4, MKV/WebM and RF64/BW64 by walking their container framing. SQLite checks page one, TAR checks entry headers, 7z checks its start and next-header CRCs, and Ogg checks one page at a time. These paths use bounded memory during scanning and export. Carving streams results without a fixed result count. Classic ZIP archives with known local entry sizes can exceed 64 MiB (up to the classic ZIP offset range) using bounded-memory directory checks; large ZIP-based packages are reported as ZIP. ZIP entry payloads are not decompressed or CRC-verified. Captured NTFS resident data has a separate 64 MiB memory budget.
 - Original folder reconstruction, restoring timestamps, and APFS allocation maps are not implemented. Fragmented files are rebuilt when a filesystem record lists their pieces (NTFS cluster runs, exFAT FAT chains, ext3/ext4 journaled extent trees or block maps, ext2/ext3 indirect blocks), or when carving joins free ranges in disk order; other fragmented files can come back truncated or be rejected by their format check. Split NTFS attributes needing ATTRIBUTE_LIST extents and whole-disk MBR/GPT sources are rejected; select a formatted volume instead.
@@ -112,7 +112,7 @@ in-app destination dialog names the folder and offers only "Choose another
 folder" or Cancel; the drive is checked again just before writing. When the
 drive cannot be determined, the dialog also offers "Save here anyway", for a
 destination you know is on another physical drive. The dialog is drawn by
-Reclaim itself, not a native message box, so it starts no helper program
+PHNV itself, not a native message box, so it starts no helper program
 (such as zenity on Linux) and cannot fail silently when one is missing.
 The folder picker opens where the last recovery saved. Linux refuses to
 certify separation for anonymous filesystem device numbers (including Btrfs)
@@ -142,7 +142,7 @@ notarization are not configured.
 
 ## License and credits
 
-Reclaim is licensed under [MIT](../LICENSE).
+PHNV is licensed under [MIT](../LICENSE).
 
 - [Slint](https://slint.dev) provides the interface; [rfd](https://github.com/PolyMeilex/rfd) provides native file dialogs.
 - The bundled DejaVu font includes its [license](../assets/fonts/DejaVu-LICENSE.txt).
@@ -169,7 +169,7 @@ It replaces the former scripting tools:
 ```sh
 cargo xtask fixtures
 cargo xtask seed-corpus
-cargo xtask package linux --binary target/release/reclaim
+cargo xtask package linux --binary target/release/phnv
 ```
 
 `fixtures` regenerates the project-owned framing data in `tests/fixtures/formats`.
@@ -184,7 +184,7 @@ CI formats, tests, and lints the tooling crate on all desktop platforms.
 
 ## Update notifications
 
-Reclaim makes one quiet update check per session, after 30 seconds and while no
+PHNV makes one quiet update check per session, after 30 seconds and while no
 scan or export is running. A manual check is always available at the top of
 Settings. Checking does not disable recovery controls; installation does.
 Background failures do not display an error notice or trigger repeated retries.

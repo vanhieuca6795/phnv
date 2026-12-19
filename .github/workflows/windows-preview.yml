@@ -20,14 +20,14 @@ jobs:
             .
             tools
       - name: Build the native Windows executable
-        run: cargo build --locked --release --bin reclaim
+        run: cargo build --locked --release --bin phnv
       - name: Package portable executable and licenses
         run: |
-          cargo xtask bundle target/release/reclaim.exe dist/windows-preview reclaim-windows-x86_64-fixed.exe
+          cargo xtask bundle target/release/phnv.exe dist/windows-preview phnv-windows-x86_64-fixed.exe
           cargo xtask checksums dist/windows-preview
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: reclaim-windows-test-build
+          name: phnv-windows-test-build
           path: dist/windows-preview/*
           if-no-files-found: error
           retention-days: 14

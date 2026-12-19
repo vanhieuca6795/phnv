@@ -134,11 +134,11 @@ pub fn spawn(program: &Path, arguments: &[String]) -> anyhow::Result<Child> {
     let application: Vec<_> = program.as_os_str().encode_wide().chain(Some(0)).collect();
     let program_text = program
         .to_str()
-        .with_context(|| reclaim::i18n::diagnostic("Update path is not valid Unicode"))?;
+        .with_context(|| phnv::i18n::diagnostic("Update path is not valid Unicode"))?;
     let mut parts = vec![quote_argument(program_text)];
     for arg in arguments {
         if arg.contains('\0') {
-            bail!(reclaim::i18n::diagnostic("Invalid update argument"));
+            bail!(phnv::i18n::diagnostic("Invalid update argument"));
         }
         parts.push(quote_argument(arg));
     }
@@ -218,7 +218,7 @@ impl Child {
                 // WEXITSTATUS is the low 8 bits of the status, so it is never negative.
                 return Ok(libc::WEXITSTATUS(status).cast_unsigned());
             }
-            bail!(reclaim::i18n::diagnostic(
+            bail!(phnv::i18n::diagnostic(
                 "Update process terminated unexpectedly"
             ))
         }
@@ -237,7 +237,7 @@ impl Child {
             Ok(code)
         }
         #[cfg(not(any(target_os = "linux", windows)))]
-        bail!(reclaim::i18n::diagnostic(
+        bail!(phnv::i18n::diagnostic(
             "Native process waiting is unavailable"
         ))
     }

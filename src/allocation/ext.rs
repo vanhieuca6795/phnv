@@ -92,7 +92,7 @@ struct Geometry {
 fn unsupported_feature() -> io::Error {
     io::Error::new(
         io::ErrorKind::Unsupported,
-        "This ext volume uses a feature Reclaim cannot map yet (compression, an external journal, META_BG, or bigalloc), so it was not scanned.",
+        "This ext volume uses a feature PHNV cannot map yet (compression, an external journal, META_BG, or bigalloc), so it was not scanned.",
     )
 }
 

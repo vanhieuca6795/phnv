@@ -13,7 +13,7 @@ use std::{
 };
 
 type Result<T = ()> = std::result::Result<T, Box<dyn Error>>;
-const IDENTIFIER: &str = "io.github.vanhieuca6795.reclaim";
+const IDENTIFIER: &str = "io.github.vanhieuca6795.phnv";
 
 fn root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR"))
@@ -149,12 +149,12 @@ mod tests {
         let binary = temporary.path().join("input");
         fs::write(&binary, b"release executable")?;
         let output = temporary.path().join("output");
-        bundle(&binary, &output, "reclaim-linux-x86_64")?;
+        bundle(&binary, &output, "phnv-linux-x86_64")?;
         let mut archive =
-            zip::ZipArchive::new(fs::File::open(output.join("reclaim-linux-x86_64.zip"))?)?;
+            zip::ZipArchive::new(fs::File::open(output.join("phnv-linux-x86_64.zip"))?)?;
         assert_eq!(archive.len(), 4);
         assert!(archive.by_name("THIRD_PARTY_NOTICES.md").is_ok());
-        let mut entry = archive.by_name("reclaim-linux-x86_64")?;
+        let mut entry = archive.by_name("phnv-linux-x86_64")?;
         assert_eq!(entry.unix_mode().map(|mode| mode & 0o777), Some(0o755));
         let mut bytes = Vec::new();
         entry.read_to_end(&mut bytes)?;
@@ -168,12 +168,12 @@ mod tests {
             Some(0o644)
         );
         checksums(&output)?;
-        let checksum = fs::read_to_string(output.join("reclaim-linux-x86_64.sha256"))?;
+        let checksum = fs::read_to_string(output.join("phnv-linux-x86_64.sha256"))?;
         assert_eq!(
             checksum,
-            format!("{:x}  reclaim-linux-x86_64\n", Sha256::digest(&bytes))
+            format!("{:x}  phnv-linux-x86_64\n", Sha256::digest(&bytes))
         );
-        assert!(!output.join("reclaim-linux-x86_64.sha256.sha256").exists());
+        assert!(!output.join("phnv-linux-x86_64.sha256.sha256").exists());
         assert!(bundle(&binary, &output, "../escape").is_err());
         Ok(())
     }

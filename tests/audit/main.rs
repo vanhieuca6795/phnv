@@ -1,4 +1,4 @@
-//! Reclaim's project audit. Runs with the rest of the suite (`cargo test`), or on
+//! PHNV's project audit. Runs with the rest of the suite (`cargo test`), or on
 //! its own with `cargo test --test audit`.
 //!
 //! The audit reads the source as a syntax tree, not as text, and checks rules that

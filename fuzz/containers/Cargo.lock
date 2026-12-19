@@ -76,7 +76,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8dcc9c7d52a811697d2151c701e0d08956f92b0e24136cf4cf27b57a6a0d9bf"
 
 [[package]]
-name = "reclaim-container-fuzz"
+name = "phnv-container-fuzz"
 version = "0.0.0"
 dependencies = [
  "libfuzzer-sys",

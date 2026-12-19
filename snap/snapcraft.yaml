@@ -1,7 +1,7 @@
-name: reclaim
+name: phnv
 base: core24
-adopt-info: reclaim
-title: Reclaim
+adopt-info: phnv
+title: PHNV
 summary: Recover files from drives and disk images
 license: MIT
 grade: stable
@@ -12,13 +12,13 @@ platforms:
   amd64:
     build-on: [amd64]
     build-for: [amd64]
-website: https://github.com/vanhieuca6795/reclaim
-source-code: https://github.com/vanhieuca6795/reclaim
-issues: https://github.com/vanhieuca6795/reclaim/issues
-contact: https://github.com/vanhieuca6795/reclaim/issues
-icon: snap/gui/reclaim.png
+website: https://github.com/vanhieuca6795/phnv
+source-code: https://github.com/vanhieuca6795/phnv
+issues: https://github.com/vanhieuca6795/phnv/issues
+contact: https://github.com/vanhieuca6795/phnv/issues
+icon: snap/gui/phnv.png
 description: |
-  Reclaim finds recoverable photos, documents, archives, audio, and video
+  PHNV finds recoverable photos, documents, archives, audio, and video
   on drives and raw disk images. Review results, preview supported images,
   filter by file type, and save selected files to another drive.
 
@@ -29,26 +29,26 @@ description: |
 
   Physical-drive access requires connecting the storage interfaces:
 
-      sudo snap connect reclaim:block-devices
-      sudo snap connect reclaim:udisks2
-      sudo snap connect reclaim:hardware-observe
-      sudo snap connect reclaim:mount-observe
+      sudo snap connect phnv:block-devices
+      sudo snap connect phnv:udisks2
+      sudo snap connect phnv:hardware-observe
+      sudo snap connect phnv:mount-observe
 
   For recovery folders or disk images on removable storage, also run:
 
-      sudo snap connect reclaim:removable-media
+      sudo snap connect phnv:removable-media
 
   Disk images in your home folder can be opened without raw-drive access.
-  Reclaim is an early preview: recoverability depends on the source and
+  PHNV is an early preview: recoverability depends on the source and
   overwritten data. Save recovered files to a different physical drive and
   verify them before relying on them. Updates are managed by the Snap Store.
 plugs:
   block-devices:
     allow-partitions: true
 apps:
-  reclaim:
-    command: bin/reclaim
-    desktop: usr/share/applications/reclaim.desktop
+  phnv:
+    command: bin/phnv
+    desktop: usr/share/applications/phnv.desktop
     extensions: [gnome]
     plugs:
       - home
@@ -58,7 +58,7 @@ apps:
       - hardware-observe
       - mount-observe
 parts:
-  reclaim:
+  phnv:
     plugin: nil
     source: .
     build-environment:
@@ -74,9 +74,9 @@ parts:
       craftctl set version="$(python3 -c 'import tomllib; print(tomllib.load(open("Cargo.toml", "rb"))["package"]["version"])')"
     override-build: |
       /usr/bin/rustup toolchain install 1.100.0 --profile minimal --no-self-update
-      /usr/bin/rustup run 1.100.0 cargo build --locked --release --bin reclaim
-      install -Dm755 target/release/reclaim "$CRAFT_PART_INSTALL/bin/reclaim"
-      install -Dm644 snap/gui/reclaim.desktop "$CRAFT_PART_INSTALL/usr/share/applications/reclaim.desktop"
-      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/reclaim/LICENSE"
-      install -Dm644 THIRD_PARTY_NOTICES.md "$CRAFT_PART_INSTALL/usr/share/licenses/reclaim/THIRD_PARTY_NOTICES.md"
-      install -Dm644 assets/fonts/DejaVu-LICENSE.txt "$CRAFT_PART_INSTALL/usr/share/licenses/reclaim/DejaVu-LICENSE.txt"
+      /usr/bin/rustup run 1.100.0 cargo build --locked --release --bin phnv
+      install -Dm755 target/release/phnv "$CRAFT_PART_INSTALL/bin/phnv"
+      install -Dm644 snap/gui/phnv.desktop "$CRAFT_PART_INSTALL/usr/share/applications/phnv.desktop"
+      install -Dm644 LICENSE "$CRAFT_PART_INSTALL/usr/share/licenses/phnv/LICENSE"
+      install -Dm644 THIRD_PARTY_NOTICES.md "$CRAFT_PART_INSTALL/usr/share/licenses/phnv/THIRD_PARTY_NOTICES.md"
+      install -Dm644 assets/fonts/DejaVu-LICENSE.txt "$CRAFT_PART_INSTALL/usr/share/licenses/phnv/DejaVu-LICENSE.txt"

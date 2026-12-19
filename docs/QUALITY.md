@@ -1,6 +1,6 @@
 # Quality measurements and gates
 
-This document records how Reclaim measures quality, what the current baselines
+This document records how PHNV measures quality, what the current baselines
 are, and which checks run in CI. The measurements were taken on 2026-12-18 on
 Ubuntu 24.04 x86_64 with Rust 1.100.0 (pinned by `rust-toolchain.toml`).
 

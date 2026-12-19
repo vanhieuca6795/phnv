@@ -10,7 +10,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Reclaim version
+      label: PHNV version
       description: Shown in Settings and help, or the release tag
     validations:
       required: true
@@ -70,5 +70,5 @@ body:
     id: logs
     attributes:
       label: Logs
-      description: Attach `reclaim-debug.log` from Settings and help, Debug logging, if enabled
+      description: Attach `phnv-debug.log` from Settings and help, Debug logging, if enabled
       render: text

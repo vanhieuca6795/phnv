@@ -256,8 +256,8 @@ pub(crate) fn advisories(ws: &Workspace) -> Vec<Finding> {
 /// the app does not ship, or the fuzzing proves nothing about the release.
 pub(crate) fn fuzz_lock(ws: &Workspace) -> Vec<Finding> {
     const HARNESS_ONLY: &[&str] = &[
-        "reclaim-fuzz",
-        "reclaim-container-fuzz",
+        "phnv-fuzz",
+        "phnv-container-fuzz",
         "arbitrary",
         "libfuzzer-sys",
         "derive_arbitrary",

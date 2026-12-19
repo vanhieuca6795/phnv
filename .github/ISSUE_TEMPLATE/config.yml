@@ -4,5 +4,5 @@ contact_links:
     url: https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/privately-reporting-a-security-vulnerability
     about: Report security problems privately through the repository's Security tab, not as a public issue.
   - name: Recovery guide and common fixes
-    url: https://github.com/vanhieuca6795/reclaim#lost-files-just-now-do-this-first
+    url: https://github.com/vanhieuca6795/phnv#lost-files-just-now-do-this-first
     about: Read the user guide before reporting a recovery problem.

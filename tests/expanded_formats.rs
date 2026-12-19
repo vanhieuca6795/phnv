@@ -1,4 +1,4 @@
-use reclaim::{Event, Found, recover, scan};
+use phnv::{Event, Found, recover, scan};
 use std::sync::atomic::AtomicBool;
 
 #[cfg(test)]
@@ -51,7 +51,7 @@ fn carve_and_check(fixtures: &[(&str, Vec<u8>)]) {
             assert!(
                 partial
                     .iter()
-                    .all(|f| f.kind == "png" && f.validation == reclaim::Validation::ImageDecoded)
+                    .all(|f| f.kind == "png" && f.validation == phnv::Validation::ImageDecoded)
             );
         } else {
             assert!(
@@ -161,7 +161,7 @@ fn scanning_and_recovery_use_an_existing_authorized_reader() {
     let mut reader = Cursor::new(bytes.to_vec());
     reader.seek(SeekFrom::End(0)).unwrap();
     let mut found = Vec::new();
-    reclaim::scan_reader(&mut reader, &AtomicBool::new(false), |e| {
+    phnv::scan_reader(&mut reader, &AtomicBool::new(false), |e| {
         if let Event::Found(f) = e {
             found.push(f);
         }
@@ -170,7 +170,7 @@ fn scanning_and_recovery_use_an_existing_authorized_reader() {
     assert_eq!(found.len(), 1);
     let output_temp = tempfile::tempdir().unwrap();
     let output = output_temp.path().join("reader.docx");
-    reclaim::recover_reader(&mut reader, &output, &found[0]).unwrap();
+    phnv::recover_reader(&mut reader, &output, &found[0]).unwrap();
     assert_eq!(std::fs::read(&output).unwrap(), bytes);
     assert_eq!(reader.into_inner(), bytes);
 }
@@ -191,7 +191,7 @@ fn generated_names_are_readable_and_keep_the_correct_extension() {
             offset: 8192,
             size: 32,
             selected: true,
-            validation: reclaim::Validation::Unverified,
+            validation: phnv::Validation::Unverified,
             original_name: None,
             resident_data: None,
             ntfs: None,

@@ -96,7 +96,7 @@ fn language_for_locale(locale: &str) -> Language {
         .unwrap_or(Language::English)
 }
 
-/// Path to a Reclaim settings file in the platform configuration directory.
+/// Path to a PHNV settings file in the platform configuration directory.
 pub fn config_path(file: &str) -> Option<PathBuf> {
     #[cfg(target_os = "windows")]
     let root = std::env::var_os("APPDATA").map(PathBuf::from);
@@ -108,7 +108,7 @@ pub fn config_path(file: &str) -> Option<PathBuf> {
     let root = std::env::var_os("XDG_CONFIG_HOME")
         .map(PathBuf::from)
         .or_else(|| std::env::var_os("HOME").map(|p| PathBuf::from(p).join(".config")));
-    root.map(|p| p.join("reclaim").join(file))
+    root.map(|p| p.join("phnv").join(file))
 }
 pub fn init() {
     let Some(path) = config_path("language.json") else {
@@ -495,7 +495,7 @@ mod tests {
     #[test]
     fn windows_scan_errors_translate_when_displayed_in_every_language() {
         let premature_end = "The source stopped returning data before its reported end. It may be truncated, disconnected, or restricted by the operating system. Files already found can still be recovered.";
-        let cancelled = "Administrator permission was not granted. Reclaim is still open.";
+        let cancelled = "Administrator permission was not granted. PHNV is still open.";
         let technical = "Windows error 1234";
         for language in languages() {
             with_language(language, || {

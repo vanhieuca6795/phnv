@@ -809,7 +809,7 @@ mod tests {
         let result = destination(&image, folder.path());
         assert_eq!(result, Destination::Separate);
         assert_eq!(
-            destination(Path::new("/nonexistent/reclaim-source"), Path::new("/")),
+            destination(Path::new("/nonexistent/phnv-source"), Path::new("/")),
             Destination::Unknown
         );
     }

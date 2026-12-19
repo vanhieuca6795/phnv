@@ -26,7 +26,7 @@ language picker pairs native names with representative country flags and uses
 a globe for System.
 System recognizes regional prefixes such as `es-MX`, `fr-CA`, and `ar-SA`, plus
 legacy Hebrew `iw`. Unsupported locales fall back to English. The preference is
-saved in `reclaim/language.json` in the platform configuration directory. Native
+saved in `phnv/language.json` in the platform configuration directory. Native
 file pickers use operating-system controls and language.
 
 Catalog parity, placeholder preservation, static UI coverage, mixed-direction data,
@@ -34,7 +34,7 @@ keyboard dropdown selection, and all pages in both themes are checked by tests.
 RTL layouts also render at the compact window size. To inspect the renders:
 
 ```sh
-RECLAIM_PREVIEW_DIR=/tmp/reclaim-previews cargo test --locked --bin reclaim slint_workspace
+PHNV_PREVIEW_DIR=/tmp/phnv-previews cargo test --locked --bin phnv slint_workspace
 ```
 
 Names include locale, window width, page number, and theme, for example

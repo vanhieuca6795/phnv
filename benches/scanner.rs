@@ -5,7 +5,7 @@
 //! regression check, not a substitute for measuring real drives or filesystems.
 
 use criterion::{Criterion, Throughput, criterion_group, criterion_main};
-use reclaim::{SourceReader, scan_reader};
+use phnv::{SourceReader, scan_reader};
 use std::{hint::black_box, io::Cursor, sync::atomic::AtomicBool};
 
 const IMAGE_BYTES: usize = 4 * 1024 * 1024;

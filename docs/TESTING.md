@@ -1,6 +1,6 @@
 # Testing
 
-Every check Reclaim has, how to run it, and what each one proves. The last
+Every check PHNV has, how to run it, and what each one proves. The last
 part records the tests on a real USB drive and their results.
 
 ## Before every change
@@ -83,8 +83,8 @@ rendered) cover all three pages in all ten languages, light and dark, and
 English, Hebrew and Arabic at the compact size:
 
 ```sh
-mkdir -p /tmp/reclaim-previews
-RECLAIM_PREVIEW_DIR=/tmp/reclaim-previews cargo test --locked --bin reclaim slint_workspace
+mkdir -p /tmp/phnv-previews
+PHNV_PREVIEW_DIR=/tmp/phnv-previews cargo test --locked --bin phnv slint_workspace
 ```
 
 The screenshots in `docs/screenshots/` come from these renders. They do not
@@ -119,8 +119,8 @@ same drive is refused. They never format, delete or write test files. Check the
 device name first:
 
 ```sh
-RECLAIM_TEST_DEVICE=/dev/sdX1 cargo test --locked --bin reclaim live_named_volume_can_read_data -- --ignored --nocapture
-RECLAIM_TEST_DEVICE=/dev/sdX1 RECLAIM_TEST_DESTINATION=/media/user/USB cargo test --locked --bin reclaim live_usb_export_to_source_drive_is_blocked_before_any_write -- --ignored
+PHNV_TEST_DEVICE=/dev/sdX1 cargo test --locked --bin phnv live_named_volume_can_read_data -- --ignored --nocapture
+PHNV_TEST_DEVICE=/dev/sdX1 PHNV_TEST_DESTINATION=/media/user/USB cargo test --locked --bin phnv live_usb_export_to_source_drive_is_blocked_before_any_write -- --ignored
 ```
 
 The read test scans only the first 16 MiB and needs read permission or the

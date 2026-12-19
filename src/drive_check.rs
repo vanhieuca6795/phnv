@@ -1,6 +1,6 @@
 //! A report owns the read-only handle that its partition offsets refer to.
 use crate::drives::{self, Drive};
-use reclaim::{SourceReader, i18n, partition};
+use phnv::{SourceReader, i18n, partition};
 use std::{fmt::Write as _, fs::File, io, path::Path};
 
 #[derive(Default)]

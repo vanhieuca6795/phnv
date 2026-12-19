@@ -7,7 +7,7 @@
 use anyhow::{Context, bail};
 #[cfg(target_os = "linux")]
 use anyhow::{anyhow, ensure};
-use reclaim::updater::{self, Release};
+use phnv::updater::{self, Release};
 use std::path::{Path, PathBuf};
 
 pub fn flatpak_managed() -> bool {
@@ -15,7 +15,7 @@ pub fn flatpak_managed() -> bool {
 }
 
 pub fn snap_managed() -> bool {
-    cfg!(target_os = "linux") && std::env::var("SNAP_NAME").as_deref() == Ok("reclaim")
+    cfg!(target_os = "linux") && std::env::var("SNAP_NAME").as_deref() == Ok("phnv")
 }
 
 /// Sandboxed packages are updated by their distributor, not native installers.
@@ -27,7 +27,7 @@ pub fn supported() -> bool {
     cfg!(any(target_os = "linux", windows))
 }
 
-/// Velopack installs to `<root>\\current\\reclaim.exe` with its updater at
+/// Velopack installs to `<root>\\current\\phnv.exe` with its updater at
 /// `<root>\\Update.exe` and the package manifest at `current\\sq.version`.
 /// Returns the updater for that layout; `None` for a portable copy.
 #[cfg(any(windows, test))]
@@ -46,7 +46,7 @@ fn velopack_updater(executable: &Path) -> Option<PathBuf> {
 fn velopack_apply_arguments(package: &Path, process: u32) -> anyhow::Result<Vec<String>> {
     let package = package
         .to_str()
-        .with_context(|| reclaim::i18n::diagnostic("Update cache path is not valid Unicode"))?;
+        .with_context(|| phnv::i18n::diagnostic("Update cache path is not valid Unicode"))?;
     Ok(vec![
         "apply".to_owned(),
         "--silent".to_owned(),
@@ -94,25 +94,25 @@ pub(super) fn cache_root() -> anyhow::Result<PathBuf> {
     #[cfg(windows)]
     let base = std::env::var_os("LOCALAPPDATA")
         .map(PathBuf::from)
-        .map(|p| p.join("Reclaim/updates"));
+        .map(|p| p.join("PHNV/updates"));
     #[cfg(target_os = "macos")]
     let base = std::env::var_os("HOME")
         .map(PathBuf::from)
-        .map(|p| p.join("Library/Caches/Reclaim/updates"));
+        .map(|p| p.join("Library/Caches/PHNV/updates"));
     #[cfg(not(any(windows, target_os = "macos")))]
     let base = std::env::var_os("XDG_CACHE_HOME")
         .map(PathBuf::from)
         .filter(|p| p.is_absolute())
         .or_else(|| std::env::var_os("HOME").map(|h| PathBuf::from(h).join(".cache")))
-        .map(|p| p.join("reclaim/updates"));
-    let path = base
-        .with_context(|| reclaim::i18n::diagnostic("Could not locate the private update cache"))?;
+        .map(|p| p.join("phnv/updates"));
+    let path =
+        base.with_context(|| phnv::i18n::diagnostic("Could not locate the private update cache"))?;
     std::fs::create_dir_all(&path)?;
     Ok(path)
 }
 
 /// A private `pending-*` folder for one update. While it is alive it holds an
-/// exclusive lock on [`STAGE_LOCK`], so cleanup started by another Reclaim
+/// exclusive lock on [`STAGE_LOCK`], so cleanup started by another PHNV
 /// window leaves it alone, however long the download takes.
 struct Stage {
     folder: tempfile::TempDir,
@@ -173,12 +173,12 @@ pub fn update(
         {
             phase("Downloading and verifying update…");
             updater::install_with_progress(release, progress)?;
-            phase("Restarting Reclaim…");
+            phase("Restarting PHNV…");
             crate::native_process::spawn(&executable, &[])?;
             return Ok(());
         }
         #[cfg(not(target_os = "linux"))]
-        bail!("Automatic updates require an installed copy of Reclaim");
+        bail!("Automatic updates require an installed copy of PHNV");
     }
     #[cfg(target_os = "linux")]
     if !Path::new(PKEXEC).is_file() {
@@ -199,13 +199,13 @@ pub fn update(
     {
         phase("Installing update…");
         install_deb(release, &package)?;
-        phase("Restarting Reclaim…");
+        phase("Restarting PHNV…");
         crate::native_process::spawn(&executable, &[])?;
         Ok(())
     }
     #[cfg(windows)]
     {
-        phase("Restarting Reclaim…");
+        phase("Restarting PHNV…");
         let package = stage.keep().join(&release.asset);
         let arguments = velopack_apply_arguments(&package, std::process::id())?;
         crate::native_process::spawn(&velopack, &arguments)?;
@@ -220,17 +220,17 @@ const PKEXEC: &str = "/usr/bin/pkexec";
 
 /// Hands a verified package to the privileged step through the desktop's own
 /// password prompt. The staged files are untrusted to root: the elevated
-/// `/usr/bin/reclaim` checks the signature again over a private copy (see
+/// `/usr/bin/phnv` checks the signature again over a private copy (see
 /// [`run_privileged_deb_update`]). Blocks until the package manager is done.
 #[cfg(target_os = "linux")]
 fn install_deb(release: &Release, package: &Path) -> anyhow::Result<()> {
     std::fs::write(updater::signature_path(package), &release.signature)?;
     let package = package
         .to_str()
-        .with_context(|| reclaim::i18n::diagnostic("Update cache path is not valid Unicode"))?;
+        .with_context(|| phnv::i18n::diagnostic("Update cache path is not valid Unicode"))?;
     // Always elevate the system-installed binary, never a user-controlled one.
     let arguments = [
-        "/usr/bin/reclaim".to_owned(),
+        "/usr/bin/phnv".to_owned(),
         updater::INSTALL_DEB_FLAG.to_owned(),
         release.version.to_string(),
         package.to_owned(),
@@ -248,8 +248,8 @@ fn install_deb(release: &Release, package: &Path) -> anyhow::Result<()> {
 pub fn run_privileged_deb_update(args: &[std::ffi::OsString]) -> anyhow::Result<()> {
     // SAFETY: geteuid has no preconditions and cannot fail.
     if unsafe { libc::geteuid() } != 0 {
-        bail!(reclaim::i18n::diagnostic(
-            "This command is used only by Reclaim's updater",
+        bail!(phnv::i18n::diagnostic(
+            "This command is used only by PHNV's updater",
         ));
     }
     std::env::set_current_dir("/")?;
@@ -257,7 +257,7 @@ pub fn run_privileged_deb_update(args: &[std::ffi::OsString]) -> anyhow::Result<
     let path = package
         .path
         .to_str()
-        .with_context(|| reclaim::i18n::diagnostic("Update path is not valid Unicode"))?;
+        .with_context(|| phnv::i18n::diagnostic("Update path is not valid Unicode"))?;
     let arguments = ["install", "-y", "--", path].map(str::to_owned);
     let environment = [
         "PATH=/usr/sbin:/usr/bin:/sbin:/bin",
@@ -288,17 +288,17 @@ fn pkexec_result(code: Option<u32>) -> anyhow::Result<()> {
     match code {
         Some(0) => Ok(()),
         Some(126 | 127) => bail!(
-            "The update was not installed: administrator permission was not given. Reclaim was left open."
+            "The update was not installed: administrator permission was not given. PHNV was left open."
         ),
         other => bail!(
-            "Package update did not complete (status {}). Reclaim was left open.",
+            "Package update did not complete (status {}). PHNV was left open.",
             other.map_or_else(|| "interrupted".into(), |c| c.to_string())
         ),
     }
 }
 
 /// Remove installers left from earlier updates so they do not use disk space.
-/// Only `pending-*` folders created by Reclaim inside its own cache are removed;
+/// Only `pending-*` folders created by PHNV inside its own cache are removed;
 /// symbolic links are never followed. Locked files are retried next launch.
 pub fn cleanup_staged_updates() {
     if let Ok(root) = cache_root() {
@@ -307,8 +307,8 @@ pub fn cleanup_staged_updates() {
 }
 
 /// Stages younger than this may still be in use: a download in another
-/// Reclaim window, or a package Velopack's `Update.exe` is waiting to apply
-/// (it waits at most a minute for Reclaim to exit).
+/// PHNV window, or a package Velopack's `Update.exe` is waiting to apply
+/// (it waits at most a minute for PHNV to exit).
 const STAGE_GRACE: std::time::Duration = std::time::Duration::from_hours(1);
 
 /// Whether a live [`Stage`] in another process still holds this folder's lock.
@@ -358,7 +358,7 @@ fn remove_stages(root: &Path, now: std::time::SystemTime) {
 mod tests {
     #[test]
     fn windows_update_hands_the_verified_package_to_velopack() {
-        let package = std::path::Path::new("C:/cache/pending-1/reclaim-windows-x86_64-full.nupkg");
+        let package = std::path::Path::new("C:/cache/pending-1/phnv-windows-x86_64-full.nupkg");
         assert_eq!(
             super::velopack_apply_arguments(package, 42).unwrap(),
             [
@@ -367,7 +367,7 @@ mod tests {
                 "--waitPid",
                 "42",
                 "--package",
-                "C:/cache/pending-1/reclaim-windows-x86_64-full.nupkg"
+                "C:/cache/pending-1/phnv-windows-x86_64-full.nupkg"
             ]
         );
     }
@@ -397,7 +397,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let current = root.path().join("current");
         std::fs::create_dir(&current).unwrap();
-        let executable = current.join("reclaim.exe");
+        let executable = current.join("phnv.exe");
         std::fs::write(&executable, b"app").unwrap();
         assert_eq!(super::velopack_updater(&executable), None);
         std::fs::write(current.join("sq.version"), b"manifest").unwrap();
@@ -408,7 +408,7 @@ mod tests {
             Some(root.path().join("Update.exe"))
         );
         // A portable copy next to a stray Update.exe is not an installation.
-        let portable = root.path().join("reclaim.exe");
+        let portable = root.path().join("phnv.exe");
         std::fs::write(&portable, b"app").unwrap();
         assert_eq!(super::velopack_updater(&portable), None);
     }
@@ -418,7 +418,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let stage = root.path().join("pending-abc");
         std::fs::create_dir(&stage).unwrap();
-        std::fs::write(stage.join("reclaim-old-setup.exe"), b"old installer").unwrap();
+        std::fs::write(stage.join("phnv-old-setup.exe"), b"old installer").unwrap();
         std::fs::write(root.path().join("pending-file"), b"not a folder").unwrap();
         std::fs::create_dir(root.path().join("keep")).unwrap();
         let outside = tempfile::tempdir().unwrap();
@@ -443,7 +443,7 @@ mod tests {
         let root = tempfile::tempdir().unwrap();
         let stage = super::Stage::new_in(root.path()).unwrap();
         let folder = stage.path().to_owned();
-        std::fs::write(folder.join("reclaim_9.9.9_amd64.deb"), b"downloading").unwrap();
+        std::fs::write(folder.join("phnv_9.9.9_amd64.deb"), b"downloading").unwrap();
         let later = std::time::SystemTime::now() + super::STAGE_GRACE * 2;
 
         // Older than the grace period, but its owner is still downloading.

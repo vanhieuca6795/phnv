@@ -1,5 +1,5 @@
 [package]
-name = "reclaim-container-fuzz"
+name = "phnv-container-fuzz"
 version = "0.0.0"
 publish = false
 edition = "2024"

@@ -2,7 +2,7 @@
 # Standalone Flatpak bundle; this is not a Flathub submission manifest.
 set -euo pipefail
 root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
-app_id=io.github.vanhieuca6795.reclaim
+app_id=io.github.vanhieuca6795.phnv
 runtime_version=25.08
 mkdir -p "$root/dist"
 work="$(mktemp -d "$root/dist/flatpak-build.XXXXXX")"
@@ -19,8 +19,8 @@ flatpak build --unshare=network \
     --env=PATH="$toolchain/bin:/usr/bin:/bin" --env=CARGO_HOME="$cargo_home" \
     --env=CARGO_TARGET_DIR="$root/target/flatpak" \
     --build-dir="$root" "$work/app" \
-    "$toolchain/bin/cargo" build --offline --locked --release --bin reclaim
-install -Dm755 "$root/target/flatpak/release/reclaim" "$work/app/files/bin/reclaim"
+    "$toolchain/bin/cargo" build --offline --locked --release --bin phnv
+install -Dm755 "$root/target/flatpak/release/phnv" "$work/app/files/bin/phnv"
 install -Dm644 "$root/packaging/flatpak/$app_id.desktop" "$work/app/files/share/applications/$app_id.desktop"
 install -Dm644 "$root/packaging/flatpak/$app_id.metainfo.xml" "$work/app/files/share/metainfo/$app_id.metainfo.xml"
 python3 - "$root/Cargo.toml" "$work/app/files/share/metainfo/$app_id.metainfo.xml" <<'PY'
@@ -39,15 +39,15 @@ release.set("version", version)
 release.set("date", datetime.date.today().isoformat())
 metadata.write(sys.argv[2], encoding="utf-8", xml_declaration=True)
 PY
-install -Dm644 "$root/assets/icons/reclaim.png" "$work/app/files/share/icons/hicolor/256x256/apps/$app_id.png"
+install -Dm644 "$root/assets/icons/phnv.png" "$work/app/files/share/icons/hicolor/256x256/apps/$app_id.png"
 install -Dm644 "$root/LICENSE" "$work/app/files/share/licenses/$app_id/LICENSE"
 install -Dm644 "$root/THIRD_PARTY_NOTICES.md" "$work/app/files/share/licenses/$app_id/THIRD_PARTY_NOTICES.md"
 install -Dm644 "$root/assets/fonts/DejaVu-LICENSE.txt" "$work/app/files/share/licenses/$app_id/DejaVu-LICENSE.txt"
 # File chooser and output-folder access use xdg-desktop-portal. No host home,
 # raw devices, network, host process spawning, or system bus access is granted.
-flatpak build-finish --command=reclaim --share=ipc --socket=wayland \
+flatpak build-finish --command=phnv --share=ipc --socket=wayland \
     --socket=fallback-x11 "$work/app"
 flatpak build-export "$root/dist/flatpak-repo" "$work/app" stable
 flatpak build-bundle --runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo \
-    "$root/dist/flatpak-repo" "$root/dist/reclaim-linux-$arch.flatpak" "$app_id" stable
-printf 'Created %s\n' "$root/dist/reclaim-linux-$arch.flatpak"
+    "$root/dist/flatpak-repo" "$root/dist/phnv-linux-$arch.flatpak" "$app_id" stable
+printf 'Created %s\n' "$root/dist/phnv-linux-$arch.flatpak"

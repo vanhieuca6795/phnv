@@ -19,7 +19,7 @@ static LOG_PATH: OnceLock<PathBuf> = OnceLock::new();
 static DEBUG_LOG: Mutex<Option<File>> = Mutex::new(None);
 static DEBUG_ENABLED: AtomicBool = AtomicBool::new(false);
 const DEBUG_LOG_LIMIT: u64 = 1024 * 1024;
-pub const DEBUG_LOG_NAME: &str = "reclaim-debug.log";
+pub const DEBUG_LOG_NAME: &str = "phnv-debug.log";
 struct FileLogger;
 static LOGGER: FileLogger = FileLogger;
 
@@ -113,8 +113,8 @@ impl ScanTrace {
         })
     }
 
-    pub fn event(&mut self, event: &reclaim::Event) {
-        use reclaim::Event;
+    pub fn event(&mut self, event: &phnv::Event) {
+        use phnv::Event;
         let Self {
             last_progress,
             scanned,
@@ -217,21 +217,21 @@ pub fn write(message: &str) {
 fn log_directories() -> Vec<PathBuf> {
     let mut directories = Vec::new();
     if let Some(local) = std::env::var_os("LOCALAPPDATA") {
-        directories.push(PathBuf::from(local).join("Reclaim/logs"));
+        directories.push(PathBuf::from(local).join("PHNV/logs"));
     }
     #[cfg(windows)]
     // audit-allow(SEC-TEMP): Windows keeps %TEMP% inside the user's own profile.
-    directories.push(std::env::temp_dir().join("Reclaim/logs"));
+    directories.push(std::env::temp_dir().join("PHNV/logs"));
     #[cfg(not(windows))]
     let home = std::env::var_os("HOME").map(PathBuf::from);
     #[cfg(target_os = "macos")]
-    directories.extend(home.map(|home| home.join("Library/Logs/Reclaim")));
+    directories.extend(home.map(|home| home.join("Library/Logs/PHNV")));
     #[cfg(not(any(windows, target_os = "macos")))]
     directories.extend(
         std::env::var_os("XDG_STATE_HOME")
             .map(PathBuf::from)
             .or_else(|| home.map(|home| home.join(".local/state")))
-            .map(|state| state.join("reclaim/logs")),
+            .map(|state| state.join("phnv/logs")),
     );
     directories
 }
@@ -254,18 +254,18 @@ pub fn install() {
         if create_private_dir(&directory).is_err() {
             continue;
         }
-        let path = directory.join("reclaim.log");
+        let path = directory.join("phnv.log");
         if std::fs::metadata(&path).is_ok_and(|metadata| metadata.len() > 1024 * 1024) {
             // Rotation is best effort; on failure the current log keeps growing
             // only until the next start, when the size check runs again.
-            std::fs::remove_file(directory.join("reclaim.previous.log")).ok();
-            std::fs::rename(&path, directory.join("reclaim.previous.log")).ok();
+            std::fs::remove_file(directory.join("phnv.previous.log")).ok();
+            std::fs::rename(&path, directory.join("phnv.previous.log")).ok();
         }
         if append(
             &path,
             &format!(
                 // audit-allow(I18N-MISSING): a line in the diagnostic log, not interface text.
-                "Starting Reclaim {} on {} {}",
+                "Starting PHNV {} on {} {}",
                 env!("CARGO_PKG_VERSION"),
                 std::env::consts::OS,
                 std::env::consts::ARCH
@@ -286,7 +286,7 @@ pub fn install() {
     std::panic::set_hook(Box::new(|info| {
         let details = format!("{info}\n{}", std::backtrace::Backtrace::force_capture());
         report(
-            &reclaim::i18n::t("Reclaim encountered an unexpected error and must close."),
+            &phnv::i18n::t("PHNV encountered an unexpected error and must close."),
             &details,
         );
     }));
@@ -301,7 +301,7 @@ pub fn install() {
 
 /// Load DLLs only from System32 and the application folder. By default Windows
 /// also searches the current directory and `PATH`, so a DLL planted next to a
-/// file the user opened could run inside Reclaim (CWE-427). One-way and
+/// file the user opened could run inside PHNV (CWE-427). One-way and
 /// process-wide.
 #[cfg(windows)]
 fn restrict_dll_search() -> anyhow::Result<()> {
@@ -333,7 +333,7 @@ fn restrict_dll_search() -> anyhow::Result<()> {
 /// Log a fatal problem and show it. `summary` is already translated; `details`
 /// is technical and stays in its original language.
 pub fn report(summary: &str, details: &str) {
-    use reclaim::i18n;
+    use phnv::i18n;
     write(&format!("ERROR: {summary}\n{details}"));
     let location = LOG_PATH.get().map_or_else(
         || i18n::t("The diagnostic log could not be written."),
@@ -359,7 +359,7 @@ pub fn report(summary: &str, details: &str) {
             .encode_utf16()
             .chain(Some(0))
             .collect();
-        let title: Vec<u16> = i18n::t("Reclaim could not continue")
+        let title: Vec<u16> = i18n::t("PHNV could not continue")
             .encode_utf16()
             .chain(Some(0))
             .collect();
@@ -399,7 +399,7 @@ unsafe extern "system" fn native_exception(
         }
     };
     report(
-        &reclaim::i18n::t("Reclaim stopped because of a Windows exception."),
+        &phnv::i18n::t("PHNV stopped because of a Windows exception."),
         // audit-allow(I18N-MISSING): technical detail shown after the translated summary.
         &format!("Exception code: 0x{code:08X}"),
     );
@@ -447,14 +447,13 @@ mod tests {
                 "diagnostics::tests::panic_hook_child",
                 "--nocapture",
             ])
-            .env("RECLAIM_PANIC_CHECK", "1")
+            .env("PHNV_PANIC_CHECK", "1")
             .env("LOCALAPPDATA", directory.path())
             .output()
             .unwrap();
         assert!(!output.status.success());
-        let log =
-            std::fs::read_to_string(directory.path().join("Reclaim/logs/reclaim.log")).unwrap();
-        assert!(log.contains("Starting Reclaim"));
+        let log = std::fs::read_to_string(directory.path().join("PHNV/logs/phnv.log")).unwrap();
+        assert!(log.contains("Starting PHNV"));
         assert!(log.contains("intentional diagnostic test panic"));
         assert!(log.contains("src/diagnostics.rs"));
     }
@@ -462,7 +461,7 @@ mod tests {
     #[cfg(not(windows))]
     #[test]
     fn panic_hook_child() {
-        if std::env::var_os("RECLAIM_PANIC_CHECK").is_some() {
+        if std::env::var_os("PHNV_PANIC_CHECK").is_some() {
             super::install();
             panic!("intentional diagnostic test panic");
         }
@@ -470,7 +469,7 @@ mod tests {
     #[test]
     fn reports_are_appended_without_overwriting_the_first_failure() {
         let directory = tempfile::tempdir().unwrap();
-        let path = directory.path().join("reclaim.log");
+        let path = directory.path().join("phnv.log");
         super::append(&path, "graphics initialization failed").unwrap();
         super::append(&path, "native exception 0xC0000005").unwrap();
         let content = std::fs::read_to_string(path).unwrap();

@@ -1,4 +1,4 @@
-use reclaim::{Found, Validation, recover_reader, recover_unique};
+use phnv::{Found, Validation, recover_reader, recover_unique};
 use std::io::{self, Cursor};
 
 fn candidate() -> Found {
@@ -85,7 +85,7 @@ fn source_reader_preserves_bytes_and_checks_seek_bounds() {
     let data: Vec<u8> = (0..2048).map(|n| u8::try_from(n % 251).unwrap()).collect();
     for alignment in [1, 512, 4096] {
         let mut source =
-            reclaim::SourceReader::new(Cursor::new(&data), alignment, Some(data.len() as u64))
+            phnv::SourceReader::new(Cursor::new(&data), alignment, Some(data.len() as u64))
                 .unwrap();
         source.seek(SeekFrom::Start(511)).unwrap();
         let mut buffer = [0; 7];
@@ -278,7 +278,7 @@ fn physical_byte_offsets_above_four_gib_and_near_u64_limit_export_exactly() {
     let directory = tempfile::tempdir().unwrap();
     for alignment in [1, 512, 4096, 65536] {
         let mut disk =
-            reclaim::SourceReader::new(Disk { position: 0 }, alignment, Some(u64::MAX)).unwrap();
+            phnv::SourceReader::new(Disk { position: 0 }, alignment, Some(u64::MAX)).unwrap();
         for offset in [
             (1u64 << 32) - 1,
             (1u64 << 32) + 1,

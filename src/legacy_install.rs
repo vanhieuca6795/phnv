@@ -1,5 +1,5 @@
-//! One-time cleanup of the copy that Reclaim's old Inno Setup installer left
-//! behind (0.2.4 and earlier), so Windows lists Reclaim once after the move
+//! One-time cleanup of the copy that PHNV's old Inno Setup installer left
+//! behind (0.2.4 and earlier), so Windows lists PHNV once after the move
 //! to Velopack. Delete this file once those versions are no longer in use.
 // Hardened module: no unchecked indexing or arithmetic in shipped code (CWE-125, CWE-190).
 #![cfg_attr(
@@ -30,7 +30,7 @@ fn find_uninstaller(
 ) -> Option<PathBuf> {
     registered
         .into_iter()
-        .chain(local_app_data.map(|p| p.join("Programs").join("Reclaim")))
+        .chain(local_app_data.map(|p| p.join("Programs").join("PHNV")))
         .find_map(|folder| uninstaller(&folder))
 }
 
@@ -96,7 +96,7 @@ mod tests {
     #[test]
     fn finds_the_old_copy_only_by_its_marker() {
         let local = tempfile::tempdir().unwrap();
-        let folder = local.path().join("Programs/Reclaim");
+        let folder = local.path().join("Programs/PHNV");
         fs::create_dir_all(&folder).unwrap();
         fs::write(folder.join("unins000.exe"), b"uninstaller").unwrap();
         assert_eq!(
@@ -114,10 +114,7 @@ mod tests {
     fn prefers_the_folder_chosen_in_the_old_setup() {
         let chosen = tempfile::tempdir().unwrap();
         let local = tempfile::tempdir().unwrap();
-        for folder in [
-            chosen.path().to_owned(),
-            local.path().join("Programs/Reclaim"),
-        ] {
+        for folder in [chosen.path().to_owned(), local.path().join("Programs/PHNV")] {
             fs::create_dir_all(&folder).unwrap();
             fs::write(folder.join("unins000.exe"), b"uninstaller").unwrap();
             fs::write(folder.join("installed-by-inno"), b"marker").unwrap();
@@ -128,8 +125,8 @@ mod tests {
         );
         // A relative or unmarked registry value falls back to the default.
         assert_eq!(
-            super::find_uninstaller(Some("Reclaim".into()), Some(local.path().into())),
-            Some(local.path().join("Programs/Reclaim/unins000.exe"))
+            super::find_uninstaller(Some("PHNV".into()), Some(local.path().into())),
+            Some(local.path().join("Programs/PHNV/unins000.exe"))
         );
     }
 }

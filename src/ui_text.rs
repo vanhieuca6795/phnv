@@ -5,10 +5,10 @@
     deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)
 )]
 use crate::{AppWindow, LanguageFlags, Locale, Strings};
-use reclaim::i18n;
+use phnv::i18n;
 use slint::ComponentHandle;
-const WINDOW_TITLE: &str = "Reclaim - File Recovery";
-const BRAND: &str = "Reclaim";
+const WINDOW_TITLE: &str = "PHNV - File Recovery";
+const BRAND: &str = "PHNV";
 const SUPPORTED_FORMATS: &str = "Photos, documents, archives, audio, video, applications, and small NTFS resident files. Unused-space scanning on {0} volumes.";
 /// Filesystem names are the same in every language and always read left to right.
 const FILESYSTEMS: &[&str] = &["FAT", "exFAT", "NTFS", "ext2/3/4", "HFS+"];
@@ -45,7 +45,7 @@ ui_strings! {
     set_quick_check => "Quick Drive Check",
     set_no_source_selected => "No source selected",
     set_select_a_file_to_inspect => "Select a file to inspect its details.",
-    set_reclaim => "Reclaim",
+    set_phnv => "PHNV",
     set_a_second_chance_for_your => "A second chance for your files",
     set_sources => "Sources",
     set_recovered_files => "Recovered files",
@@ -134,11 +134,11 @@ ui_strings! {
     set_choose_another_folder => "Choose another folder",
     set_save_here_anyway => "Save here anyway",
     set_cancel => "Cancel",
-    set_phones_and_cameras_connect_for => "Phones and cameras connect for file transfer only, so Reclaim can’t search them for deleted files. If yours has a memory card, put the card in a card reader and scan it here. Also check its Trash or Recently deleted folder.",
+    set_phones_and_cameras_connect_for => "Phones and cameras connect for file transfer only, so PHNV can’t search them for deleted files. If yours has a memory card, put the card in a card reader and scan it here. Also check its Trash or Recently deleted folder.",
     set_language => "Language",
     set_appearance => "Appearance",
     set_debug_logging => "Debug logging",
-    set_debug_log_description => "Records scan and recovery checkpoints in reclaim-debug.log.",
+    set_debug_log_description => "Records scan and recovery checkpoints in phnv-debug.log.",
     set_enable_logging => "Enable logging",
     set_disable_logging => "Disable logging",
     set_diagnostic_write_error => "The diagnostic log could not be written.",
@@ -228,10 +228,10 @@ mod tests {
 
     #[test]
     fn rtl_title_falls_back_to_brand_only_where_the_title_bar_cannot_draw_it() {
-        let hebrew = "Reclaim - שחזור קבצים".to_string();
-        assert_eq!(window_title(hebrew.clone(), true, true), "Reclaim");
+        let hebrew = "PHNV - שחזור קבצים".to_string();
+        assert_eq!(window_title(hebrew.clone(), true, true), "PHNV");
         assert_eq!(window_title(hebrew.clone(), true, false), hebrew);
-        let english = "Reclaim - File Recovery".to_string();
+        let english = "PHNV - File Recovery".to_string();
         assert_eq!(window_title(english.clone(), false, true), english);
     }
 }

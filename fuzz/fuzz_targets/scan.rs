@@ -1,7 +1,7 @@
 #![no_main]
 
 use libfuzzer_sys::fuzz_target;
-use reclaim::{Event, SourceReader};
+use phnv::{Event, SourceReader};
 use std::{io::Cursor, sync::atomic::AtomicBool};
 
 fuzz_target!(|data: &[u8]| {
@@ -13,7 +13,7 @@ fuzz_target!(|data: &[u8]| {
     for alignment in [1, 512, 4096] {
         let mut source =
             SourceReader::new(Cursor::new(data), alignment, Some(data.len() as u64)).unwrap();
-        reclaim::scan_reader(&mut source, &cancel, |event| {
+        phnv::scan_reader(&mut source, &cancel, |event| {
             if let Event::Found(found) = event {
                 assert!(found.offset <= data.len() as u64);
                 if found.resident_data.is_none() {

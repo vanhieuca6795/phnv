@@ -37,12 +37,12 @@ release before publishing details.
 
 ## Out of scope
 
-- Recovered documents, archives, and executables are untrusted data. Reclaim
+- Recovered documents, archives, and executables are untrusted data. PHNV
   identifies candidates; it does not scan them for malware.
 - Damage caused by using a failing drive; stop reading it and consult a
   professional recovery service.
 - Problems in operating system drivers, firmware, or third-party build tools
-  that are not caused by Reclaim's own code.
+  that are not caused by PHNV's own code.
 
 ## Safe testing
 

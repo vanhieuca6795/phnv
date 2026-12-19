@@ -1,4 +1,4 @@
-# cargo-mutants configuration for Reclaim.
+# cargo-mutants configuration for PHNV.
 # Run: cargo mutants
 # Focus on core scanning, parsing, allocation, and recovery modules.
 exclude_globs = [

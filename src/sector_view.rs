@@ -1,5 +1,5 @@
 //! Read-only windows on a disk and an optional comparison image.
-use reclaim::i18n;
+use phnv::i18n;
 use std::{
     fmt::Write as _,
     fs::{File, OpenOptions},

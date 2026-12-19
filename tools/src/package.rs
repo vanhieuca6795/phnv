@@ -31,21 +31,21 @@ fn licenses(destination: &Path) -> Result {
 }
 fn deb_tree(binary: &Path, tree: &Path) -> Result {
     fs::create_dir_all(tree.join("DEBIAN"))?;
-    copy(binary, tree.join("usr/bin/reclaim"))?;
+    copy(binary, tree.join("usr/bin/phnv"))?;
     copy(
-        root().join("packaging/linux/io.github.vanhieuca6795.reclaim.desktop"),
+        root().join("packaging/linux/io.github.vanhieuca6795.phnv.desktop"),
         tree.join(format!("usr/share/applications/{IDENTIFIER}.desktop")),
     )?;
     copy(
-        root().join("assets/icons/reclaim.png"),
+        root().join("assets/icons/phnv.png"),
         tree.join(format!(
             "usr/share/icons/hicolor/256x256/apps/{IDENTIFIER}.png"
         )),
     )?;
-    licenses(&tree.join("usr/share/doc/reclaim"))?;
+    licenses(&tree.join("usr/share/doc/phnv"))?;
     fs::write(
-        tree.join("usr/share/doc/reclaim/copyright"),
-        "Upstream-Name: Reclaim\nSource: https://github.com/vanhieuca6795/reclaim\nLicense: MIT; see LICENSE in this directory.\nBundled fonts: see DejaVu-LICENSE.txt.\n",
+        tree.join("usr/share/doc/phnv/copyright"),
+        "Upstream-Name: PHNV\nSource: https://github.com/vanhieuca6795/phnv\nLicense: MIT; see LICENSE in this directory.\nBundled fonts: see DejaVu-LICENSE.txt.\n",
     )?;
     let size = files(&tree.join("usr"))?
         .into_iter()
@@ -55,7 +55,7 @@ fn deb_tree(binary: &Path, tree: &Path) -> Result {
     fs::write(
         tree.join("DEBIAN/control"),
         format!(
-            "Package: reclaim\nVersion: {}\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: Chickenzero <vanhieuca6795@users.noreply.github.com>\nHomepage: https://github.com/vanhieuca6795/reclaim\nDepends: pkexec | policykit-1, libc6 (>= 2.35), libgcc-s1, libx11-6, libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libegl1, libgl1, libxcursor1, libxi6, libxrandr2\nRecommends: xdg-desktop-portal, xdg-desktop-portal-gtk\nInstalled-Size: {}\nDescription: Read-only disk image carving and file recovery\n Scan drives and disk images, review candidates, and recover selected files.\n",
+            "Package: phnv\nVersion: {}\nSection: utils\nPriority: optional\nArchitecture: amd64\nMaintainer: Chickenzero <vanhieuca6795@users.noreply.github.com>\nHomepage: https://github.com/vanhieuca6795/phnv\nDepends: pkexec | policykit-1, libc6 (>= 2.35), libgcc-s1, libx11-6, libx11-xcb1, libxcb1, libxkbcommon0, libxkbcommon-x11-0, libwayland-client0, libwayland-cursor0, libegl1, libgl1, libxcursor1, libxi6, libxrandr2\nRecommends: xdg-desktop-portal, xdg-desktop-portal-gtk\nInstalled-Size: {}\nDescription: Read-only disk image carving and file recovery\n Scan drives and disk images, review candidates, and recover selected files.\n",
             version()?,
             size / 1024 + 1
         ),
@@ -70,7 +70,7 @@ fn deb_tree(binary: &Path, tree: &Path) -> Result {
         Ok(())
     }
     set_tree(tree)?;
-    permissions(&tree.join("usr/bin/reclaim"), 0o755)
+    permissions(&tree.join("usr/bin/phnv"), 0o755)
 }
 fn deb(binary: &Path, output: &Path, work: &Path) -> Result {
     let tree = work.join("root");
@@ -78,14 +78,14 @@ fn deb(binary: &Path, output: &Path, work: &Path) -> Result {
     run(Command::new("dpkg-deb")
         .args(["--root-owner-group", "-Zxz", "-z9", "-Sextreme", "--build"])
         .arg(tree)
-        .arg(output.join(format!("reclaim_{}_amd64.deb", version()?))))
+        .arg(output.join(format!("phnv_{}_amd64.deb", version()?))))
 }
 fn mac(binary: &Path, output: &Path, work: &Path, arch: &str) -> Result {
     let tree = work.join("root");
-    let app = tree.join("Applications/Reclaim.app");
+    let app = tree.join("Applications/PHNV.app");
     let contents = app.join("Contents");
-    copy(binary, contents.join("MacOS/reclaim"))?;
-    permissions(&contents.join("MacOS/reclaim"), 0o755)?;
+    copy(binary, contents.join("MacOS/phnv"))?;
+    permissions(&contents.join("MacOS/phnv"), 0o755)?;
     let info = contents.join("Info.plist");
     copy(root().join("packaging/macos/Info.plist"), &info)?;
     let version = version()?;
@@ -96,8 +96,8 @@ fn mac(binary: &Path, output: &Path, work: &Path, arch: &str) -> Result {
     }
     licenses(&contents.join("Resources/licenses"))?;
     copy(
-        root().join("assets/icons/reclaim.icns"),
-        contents.join("Resources/reclaim.icns"),
+        root().join("assets/icons/phnv.icns"),
+        contents.join("Resources/phnv.icns"),
     )?;
     run(Command::new("codesign")
         .args(["--force", "--sign", "-"])
@@ -109,7 +109,7 @@ fn mac(binary: &Path, output: &Path, work: &Path, arch: &str) -> Result {
     let components = work.join("components.plist");
     fs::write(
         &components,
-        "<?xml version=\"1.0\"?><plist version=\"1.0\"><array><dict><key>RootRelativeBundlePath</key><string>Applications/Reclaim.app</string><key>BundleIsRelocatable</key><false/><key>BundleHasStrictIdentifier</key><true/><key>BundleIsVersionChecked</key><true/><key>BundleOverwriteAction</key><string>upgrade</string></dict></array></plist>",
+        "<?xml version=\"1.0\"?><plist version=\"1.0\"><array><dict><key>RootRelativeBundlePath</key><string>Applications/PHNV.app</string><key>BundleIsRelocatable</key><false/><key>BundleHasStrictIdentifier</key><true/><key>BundleIsVersionChecked</key><true/><key>BundleOverwriteAction</key><string>upgrade</string></dict></array></plist>",
     )?;
     run(Command::new("pkgbuild")
         .arg("--root")
@@ -124,19 +124,19 @@ fn mac(binary: &Path, output: &Path, work: &Path, arch: &str) -> Result {
             "--version",
             &version,
         ])
-        .arg(output.join(format!("reclaim-macos-{arch}.pkg"))))
+        .arg(output.join(format!("phnv-macos-{arch}.pkg"))))
 }
 /// Velopack package id: names the install folder (`%LocalAppData%\\<id>`) and
 /// the uninstall entry. Matches the WinGet identifier.
-const VELOPACK_ID: &str = "vanhieuca6795.Reclaim";
+const VELOPACK_ID: &str = "vanhieuca6795.PHNV";
 /// Release asset names. The updater (`src/updater.rs`) downloads the package;
 /// the setup is only for first installs and WinGet.
-const WINDOWS_SETUP: &str = "reclaim-windows-x86_64-setup.exe";
-const WINDOWS_PACKAGE: &str = "reclaim-windows-x86_64-full.nupkg";
+const WINDOWS_SETUP: &str = "phnv-windows-x86_64-setup.exe";
+const WINDOWS_PACKAGE: &str = "phnv-windows-x86_64-full.nupkg";
 
 /// The files Velopack installs into `current\\`: the app and its licenses.
 fn velopack_tree(binary: &Path, tree: &Path) -> Result {
-    copy(binary, tree.join("reclaim.exe"))?;
+    copy(binary, tree.join("phnv.exe"))?;
     licenses(&tree.join("licenses"))
 }
 
@@ -180,10 +180,10 @@ fn windows(binary: &Path, output: &Path, work: &Path) -> Result {
             "--packVersion",
             &version()?,
         ])
-        .args(["--packTitle", "Reclaim", "--packAuthors", "Chickenzero"])
+        .args(["--packTitle", "PHNV", "--packAuthors", "Chickenzero"])
         .args([
             "--mainExe",
-            "reclaim.exe",
+            "phnv.exe",
             "--runtime",
             "win-x64",
             "--channel",
@@ -197,7 +197,7 @@ fn windows(binary: &Path, output: &Path, work: &Path) -> Result {
             "--noPortable",
         ])
         .arg("--icon")
-        .arg(root().join("assets/icons/reclaim.ico"))
+        .arg(root().join("assets/icons/phnv.ico"))
         .arg("--packDir")
         .arg(&tree)
         .arg("--outputDir")
@@ -240,9 +240,7 @@ pub fn main(args: &[String]) -> Result {
     }
     fs::create_dir_all(&output)?;
     let output = std::path::absolute(output)?;
-    let work = tempfile::Builder::new()
-        .prefix("reclaim-package-")
-        .tempdir()?;
+    let work = tempfile::Builder::new().prefix("phnv-package-").tempdir()?;
     match platform.as_str() {
         "linux" => deb(&binary, &output, work.path()),
         "macos" => mac(&binary, &output, work.path(), arch),
@@ -261,15 +259,12 @@ mod tests {
         fs::write(&binary, b"installer input")?;
         let tree = work.path().join("tree");
         deb_tree(&binary, &tree)?;
-        assert_eq!(fs::read(tree.join("usr/bin/reclaim"))?, b"installer input");
+        assert_eq!(fs::read(tree.join("usr/bin/phnv"))?, b"installer input");
         assert!(
             tree.join(format!("usr/share/applications/{IDENTIFIER}.desktop"))
                 .is_file()
         );
-        assert!(
-            tree.join("usr/share/doc/reclaim/DejaVu-LICENSE.txt")
-                .is_file()
-        );
+        assert!(tree.join("usr/share/doc/phnv/DejaVu-LICENSE.txt").is_file());
         let control = fs::read_to_string(tree.join("DEBIAN/control"))?;
         assert!(control.contains(&format!("Version: {}\n", version()?)));
         assert!(control.contains("Architecture: amd64\n"));
@@ -277,7 +272,7 @@ mod tests {
         {
             use std::os::unix::fs::PermissionsExt;
             assert_eq!(
-                fs::metadata(tree.join("usr/bin/reclaim"))?
+                fs::metadata(tree.join("usr/bin/phnv"))?
                     .permissions()
                     .mode()
                     & 0o777,
@@ -301,7 +296,7 @@ mod tests {
         fs::write(&binary, b"installer input")?;
         let tree = work.path().join("tree");
         velopack_tree(&binary, &tree)?;
-        assert_eq!(fs::read(tree.join("reclaim.exe"))?, b"installer input");
+        assert_eq!(fs::read(tree.join("phnv.exe"))?, b"installer input");
         assert!(tree.join("licenses/LICENSE").is_file());
         assert!(tree.join("licenses/DejaVu-LICENSE.txt").is_file());
 
@@ -309,10 +304,10 @@ mod tests {
         fs::create_dir(&packed)?;
         let output = work.path().join("dist");
         fs::create_dir(&output)?;
-        fs::write(packed.join("vanhieuca6795.Reclaim-win-Setup.exe"), b"setup")?;
+        fs::write(packed.join("vanhieuca6795.PHNV-win-Setup.exe"), b"setup")?;
         assert!(velopack_outputs(&packed, &output).is_err());
         fs::write(
-            packed.join("vanhieuca6795.Reclaim-1.0.0-full.nupkg"),
+            packed.join("vanhieuca6795.PHNV-1.0.0-full.nupkg"),
             b"package",
         )?;
         fs::write(packed.join("releases.win.json"), b"{}")?;

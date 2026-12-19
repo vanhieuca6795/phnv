@@ -42,9 +42,9 @@ pub fn open_installer(path: &std::path::Path) -> anyhow::Result<()> {
             )
         };
         launch(url)
-            .with_context(|| reclaim::i18n::diagnostic("Could not create installer file URL"))?
+            .with_context(|| phnv::i18n::diagnostic("Could not create installer file URL"))?
             .map_err(|status| {
-                anyhow!(reclaim::i18n::diagnostic(&format!(
+                anyhow!(phnv::i18n::diagnostic(&format!(
                     "Could not open installer: {status}"
                 )))
             })?;
@@ -60,7 +60,7 @@ pub fn open_folder(path: &std::path::Path) -> anyhow::Result<()> {
         path.canonicalize()
     }?;
     if !path.is_dir() {
-        bail!(reclaim::i18n::diagnostic(
+        bail!(phnv::i18n::diagnostic(
             "The recovery folder no longer exists."
         ));
     }
@@ -68,7 +68,7 @@ pub fn open_folder(path: &std::path::Path) -> anyhow::Result<()> {
     portal_open(Some(&path), None)?;
     #[cfg(windows)]
     shell_open(path.as_os_str()).map_err(|code| {
-        anyhow!(reclaim::i18n::diagnostic(&format!(
+        anyhow!(phnv::i18n::diagnostic(&format!(
             "Could not open the folder (Windows error {code})."
         )))
     })?;
@@ -87,15 +87,15 @@ pub fn open_folder(path: &std::path::Path) -> anyhow::Result<()> {
             )
         };
         launch(url)
-            .with_context(|| reclaim::i18n::diagnostic("Could not create folder URL"))?
+            .with_context(|| phnv::i18n::diagnostic("Could not create folder URL"))?
             .map_err(|status| {
-                anyhow!(reclaim::i18n::diagnostic(&format!(
+                anyhow!(phnv::i18n::diagnostic(&format!(
                     "Could not open the folder: {status}"
                 )))
             })?;
     }
     #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
-    bail!(reclaim::i18n::diagnostic(
+    bail!(phnv::i18n::diagnostic(
         "Opening folders is unavailable on this platform."
     ));
     Ok(())
@@ -155,12 +155,12 @@ fn portal_open(path: Option<&std::path::Path>, uri: Option<&str>) -> anyhow::Res
     // until the portal responds (disconnecting early can cancel its dialog).
     let sender = connection
         .unique_name()
-        .with_context(|| reclaim::i18n::diagnostic("Desktop session has no connection name"))?
+        .with_context(|| phnv::i18n::diagnostic("Desktop session has no connection name"))?
         .as_str()
         .trim_start_matches(':')
         .replace('.', "_");
     let token = format!(
-        "reclaim_{}_{}",
+        "phnv_{}_{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)?
@@ -195,7 +195,7 @@ fn portal_open(path: Option<&std::path::Path>, uri: Option<&str>) -> anyhow::Res
         );
     }
     let response = responses.next().with_context(|| {
-        reclaim::i18n::diagnostic("The desktop link or file request ended without a response")
+        phnv::i18n::diagnostic("The desktop link or file request ended without a response")
     })?;
     let (status, _): (u32, HashMap<String, zbus::zvariant::OwnedValue>) =
         response.body().deserialize()?;
@@ -209,13 +209,13 @@ fn portal_open(path: Option<&std::path::Path>, uri: Option<&str>) -> anyhow::Res
 /// Open an HTTPS link using the desktop's native URL handler, without helpers.
 pub fn open_url(url: &str) -> anyhow::Result<()> {
     if !url.starts_with("https://") || url.contains(['\0', '\r', '\n']) {
-        bail!(reclaim::i18n::diagnostic("Only HTTPS links can be opened."));
+        bail!(phnv::i18n::diagnostic("Only HTTPS links can be opened."));
     }
     #[cfg(target_os = "linux")]
     portal_open(None, Some(url))?;
     #[cfg(windows)]
     shell_open(std::ffi::OsStr::new(url)).map_err(|code| {
-        anyhow!(reclaim::i18n::diagnostic(&format!(
+        anyhow!(phnv::i18n::diagnostic(&format!(
             "Could not open browser (Windows error {code})."
         )))
     })?;
@@ -232,15 +232,15 @@ pub fn open_url(url: &str) -> anyhow::Result<()> {
             )
         };
         launch(native_url)
-            .with_context(|| reclaim::i18n::diagnostic("Could not create browser URL."))?
+            .with_context(|| phnv::i18n::diagnostic("Could not create browser URL."))?
             .map_err(|status| {
-                anyhow!(reclaim::i18n::diagnostic(&format!(
+                anyhow!(phnv::i18n::diagnostic(&format!(
                     "Could not open browser: {status}"
                 )))
             })?;
     }
     #[cfg(not(any(target_os = "linux", windows, target_os = "macos")))]
-    bail!(reclaim::i18n::diagnostic(
+    bail!(phnv::i18n::diagnostic(
         "Opening browser links is unavailable on this platform.",
     ));
     Ok(())

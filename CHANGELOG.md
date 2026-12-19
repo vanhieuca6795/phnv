@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to Reclaim are documented in this file. The format follows
+All notable changes to PHNV are documented in this file. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and version numbers
 follow [Semantic Versioning](https://semver.org/).
 
@@ -8,11 +8,14 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- Rebranded fork maintenance, source, issue and release links, About links,
-  updater repository, native installers and Flatpak/desktop identifiers to
-  Chickenzero (`github.com/vanhieuca6795/reclaim`). The product name Reclaim,
-  existing application icons, palette, and localized strings are unchanged
-  until a new logo is supplied.
+- Renamed the product to PHNV (Phục hồi file trên thiết bị ngoại vi) across
+  all ten translation catalogs, the window title, About links, updater
+  repository, native installers, package IDs and documentation
+  (`github.com/vanhieuca6795/phnv`).
+- Replaced the application icon with a simple red-dot mark across PNG, ICO,
+  ICNS, Snap and Flatpak assets, and applied the Chickenzero brand palette
+  (red accent) to the Slint light and dark themes. The existing recovery
+  arrow glyph remains as the action icon for Recover selected.
 
 ### Fixed
 

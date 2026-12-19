@@ -29,7 +29,7 @@ fn phones_are_listed_unavailable_with_an_explanation() {
     )))
     .ok();
     let ui = AppWindow::new().unwrap();
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.sync_ui(&ui);
     assert!(!ui.get_phone_connected());
     state.drives.push(phone());
@@ -53,7 +53,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
     )))
     .unwrap();
     let ui = AppWindow::new().unwrap();
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.drives.push(drives::Drive {
         path: "/sample/disk.img".into(),
         name: "Travel archive".into(),
@@ -124,7 +124,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
             resident_data: None,
             ntfs: None,
             extents: None,
-            validation: reclaim::Validation::StructureChecked,
+            validation: phnv::Validation::StructureChecked,
         },
         Found {
             offset: 8192,
@@ -135,7 +135,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
             resident_data: None,
             ntfs: None,
             extents: None,
-            validation: reclaim::Validation::StructureChecked,
+            validation: phnv::Validation::StructureChecked,
         },
     ];
     state.sync_ui(&ui);
@@ -166,7 +166,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
         ("de", i18n::Language::German),
         ("ru", i18n::Language::Russian),
     ] {
-        if let Ok(locales) = std::env::var("RECLAIM_PREVIEW_LOCALES")
+        if let Ok(locales) = std::env::var("PHNV_PREVIEW_LOCALES")
             && !locales.split(',').any(|locale| locale == code)
         {
             continue;
@@ -239,7 +239,7 @@ fn slint_workspace_renders_all_pages_and_filters_recovery_selection() {
                             (surface.red(), surface.green(), surface.blue()),
                             "sidebar edge: {code}, {width}, {page}"
                         );
-                        if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                        if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                             std::fs::create_dir_all(&directory).unwrap();
                             image::save_buffer(
                                 format!(
@@ -270,7 +270,7 @@ fn clearing_empty_result_filters_restores_the_file_list() {
     )))
     .unwrap();
     let ui = AppWindow::new().unwrap();
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.filter = "missing".into();
     state.category = 2;
     state.results.push(Found {
@@ -282,7 +282,7 @@ fn clearing_empty_result_filters_restores_the_file_list() {
         resident_data: None,
         ntfs: None,
         extents: None,
-        validation: reclaim::Validation::StructureChecked,
+        validation: phnv::Validation::StructureChecked,
     });
     ui.set_page(1);
     ui.set_query("missing".into());
@@ -320,7 +320,7 @@ fn all_slint_labels_have_catalog_entries() {
 
 #[test]
 fn linux_app_id_matches_the_packaged_desktop_entry() {
-    let entry = include_str!("../packaging/linux/io.github.vanhieuca6795.reclaim.desktop");
+    let entry = include_str!("../packaging/linux/io.github.vanhieuca6795.phnv.desktop");
     assert!(entry.contains(&format!("Icon={APP_ID}")));
     assert!(entry.contains(&format!("StartupWMClass={APP_ID}")));
     let tooling = include_str!("../tools/src/main.rs");
@@ -424,7 +424,7 @@ fn recovery_scrollbar_keeps_controls_clear_and_reaches_the_last_file() {
                     "LTR scrollbar gutter"
                 );
             }
-            if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+            if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                 std::fs::create_dir_all(&directory).unwrap();
                 image::save_buffer(
                     format!(
@@ -497,7 +497,7 @@ fn update_notice_can_be_dismissed_and_release_notes_open_only_on_request() {
                 ui.set_update_notice(true);
                 ui.set_update_details_open(false);
                 let snapshot = ui.window().take_snapshot().unwrap();
-                if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                     std::fs::create_dir_all(&directory).unwrap();
                     image::save_buffer(
                         format!("{directory}/update-notice-{code}-{dark}.png"),
@@ -537,7 +537,7 @@ fn update_notice_can_be_dismissed_and_release_notes_open_only_on_request() {
                 assert!(ui.get_update_details_open());
                 assert!(!installed.get());
                 let snapshot = ui.window().take_snapshot().unwrap();
-                if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                     image::save_buffer(
                         format!("{directory}/update-notes-{code}-{dark}.png"),
                         snapshot.as_bytes(),
@@ -666,7 +666,7 @@ fn update_notice_can_be_dismissed_and_release_notes_open_only_on_request() {
                 .expect("update progress exposes its current phase and range");
                 let fraction: f32 = progress.accessible_value().unwrap().parse().unwrap();
                 assert!((fraction - 0.42).abs() < 0.001);
-                if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                     std::thread::sleep(Duration::from_millis(150));
                     slint::platform::update_timers_and_animations();
                     let snapshot = ui.window().take_snapshot().unwrap();
@@ -898,9 +898,9 @@ fn file_list_stays_exact_while_a_large_scan_streams_results() {
         resident_data: None,
         ntfs: None,
         extents: None,
-        validation: reclaim::Validation::StructureChecked,
+        validation: phnv::Validation::StructureChecked,
     };
-    let assert_exact = |state: &Reclaim, ui: &AppWindow, step: &str| {
+    let assert_exact = |state: &AppState, ui: &AppWindow, step: &str| {
         let expected: Vec<_> = state
             .visible_result_indices()
             .into_iter()
@@ -916,7 +916,7 @@ fn file_list_stays_exact_while_a_large_scan_streams_results() {
             "{step}"
         );
     };
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.busy = true;
     state.sync_ui(&ui);
     // Results stream in uneven batches, with progress-only ticks in between.
@@ -944,7 +944,7 @@ fn file_list_stays_exact_while_a_large_scan_streams_results() {
     assert_exact(&state, &ui, "on an unchanged tick");
 
     // A category or search narrows the list, and later results respect it.
-    state.category = reclaim::category_index("pdf");
+    state.category = phnv::category_index("pdf");
     state.sync_ui(&ui);
     assert_exact(&state, &ui, "with the documents category");
     state.results.push(candidate(n, "pdf"));
@@ -977,7 +977,7 @@ fn file_list_stays_exact_while_a_large_scan_streams_results() {
     // know about instead of appending to them.
     state.results = (0..30).map(|i| candidate(i, "jpg")).collect();
     state.sync_ui(&ui);
-    let mut fresh = Reclaim::default();
+    let mut fresh = AppState::default();
     fresh.results = vec![candidate(7, "png")];
     fresh.sync_ui(&ui);
     assert_exact(
@@ -995,7 +995,7 @@ fn scan_status_stays_steady_and_names_only_slow_checks() {
     i18n::with_language(i18n::Language::English, || {
         let start = std::time::Instant::now();
         let at = |ms: u64| start.checked_add(Duration::from_millis(ms)).unwrap();
-        let mut state = Reclaim::default();
+        let mut state = AppState::default();
         state.busy = true;
         state.status = "Scanning for recoverable files…".into();
         state.total = 4 << 30;
@@ -1063,7 +1063,7 @@ fn scan_status_renders_on_one_line_in_every_direction() {
     ] {
         i18n::with_language(language, || {
             ui_text::apply(&ui);
-            let mut state = Reclaim::default();
+            let mut state = AppState::default();
             state.busy = true;
             state.status = "Scanning for recoverable files…".into();
             state.total = 6_120_000_000;
@@ -1077,7 +1077,7 @@ fn scan_status_renders_on_one_line_in_every_direction() {
                 let detail = ui.get_scan_detail();
                 assert!(detail.contains("GiB"), "{code}: {detail}");
                 let snapshot = ui.window().take_snapshot().unwrap();
-                if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                     image::save_buffer(
                         format!("{directory}/status-{code}-{name}.png"),
                         snapshot.as_bytes(),
@@ -1108,14 +1108,14 @@ fn layout_is_clear_and_steady_on_every_page_language_and_size() {
     .unwrap();
     let ui = AppWindow::new().unwrap();
     ui.show().unwrap();
-    let first_run = Reclaim::default;
+    let first_run = AppState::default;
     let with_phone = || {
-        let mut state = Reclaim::default();
+        let mut state = AppState::default();
         state.drives.push(phone());
         state
     };
     let scanning = || {
-        let mut state = Reclaim::default();
+        let mut state = AppState::default();
         state.source = Some("/dev/disk-with-a-long-descriptive-name".into());
         for n in 0..40u64 {
             state.results.push(Found {
@@ -1129,7 +1129,7 @@ fn layout_is_clear_and_steady_on_every_page_language_and_size() {
                 resident_data: None,
                 ntfs: None,
                 extents: None,
-                validation: reclaim::Validation::StructureChecked,
+                validation: phnv::Validation::StructureChecked,
             });
         }
         state.busy = true;
@@ -1162,7 +1162,7 @@ fn layout_is_clear_and_steady_on_every_page_language_and_size() {
                 let window = (f32::from(width), f32::from(height));
                 for page in 0..3 {
                     ui.set_page(page);
-                    let states: [(&str, &dyn Fn() -> Reclaim, bool); 5] = [
+                    let states: [(&str, &dyn Fn() -> AppState, bool); 5] = [
                         ("first run", &first_run, false),
                         ("phone connected", &with_phone, false),
                         ("scanning", &scanning, false),
@@ -1366,7 +1366,7 @@ fn layout_is_clear_and_steady_on_every_page_language_and_size() {
                     .is_some(),
                     "{code}: the recover button offers to stop"
                 );
-                if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                     saved().sync_ui(&ui);
                     let snapshot = ui.window().take_snapshot().unwrap();
                     image::save_buffer(
@@ -1467,7 +1467,7 @@ fn windows_drive_access_failure_has_an_actionable_aligned_restart_button() {
             ui.set_show_status(true);
             ui.set_status(i18n::t("Scan failed. See the details below.").into());
             ui.set_scan_failed(true);
-            ui.set_error(i18n::t("Windows denied access. For physical drives, restart Reclaim with Run as administrator, or open a disk image. BitLocker volumes must be unlocked first.").into());
+            ui.set_error(i18n::t("Windows denied access. For physical drives, restart PHNV with Run as administrator, or open a disk image. BitLocker volumes must be unlocked first.").into());
             ui.set_needs_administrator(true);
             ui.window().set_size(slint::PhysicalSize::new(900, 640));
             let snapshot = ui.window().take_snapshot().unwrap();
@@ -1480,7 +1480,7 @@ fn windows_drive_access_failure_has_an_actionable_aligned_restart_button() {
             .expect("restart action for denied drive access");
             action.invoke_accessible_default_action();
             assert!(restarted.replace(false));
-            if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+            if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                 std::fs::create_dir_all(&directory).unwrap();
                 image::save_buffer(
                     format!("{directory}/access-denied-{code}.png"),
@@ -1544,7 +1544,7 @@ fn destination_review_offers_a_safe_choice_and_never_accepts_the_source_drive() 
                     ("same-drive", drives::Destination::SameDrive),
                     ("unknown", drives::Destination::Unknown),
                 ] {
-                    let mut state = Reclaim::default();
+                    let mut state = AppState::default();
                     // Recovery is only offered once a scan has found files.
                     state.results = vec![Found {
                         offset: 4096,
@@ -1555,7 +1555,7 @@ fn destination_review_offers_a_safe_choice_and_never_accepts_the_source_drive() 
                         resident_data: None,
                         ntfs: None,
                         extents: None,
-                        validation: reclaim::Validation::StructureChecked,
+                        validation: phnv::Validation::StructureChecked,
                     }];
                     state.destination_review = Some((folder.clone(), destination));
                     state.sync_ui(&ui);
@@ -1597,7 +1597,7 @@ fn destination_review_offers_a_safe_choice_and_never_accepts_the_source_drive() 
                             );
                         }
                     }
-                    if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+                    if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
                         image::save_buffer(
                             format!("{directory}/destination-{kind}-{code}-{width}.png"),
                             snapshot.as_bytes(),
@@ -1631,7 +1631,7 @@ fn destination_review_offers_a_safe_choice_and_never_accepts_the_source_drive() 
     assert!(cancelled.get(), "Escape closes the destination dialog");
     // "Save here anyway" never writes onto the scanned drive, even if invoked
     // for a same-drive folder; the dialog just closes.
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.destination_review = Some((folder, drives::Destination::SameDrive));
     state.save_to_unconfirmed_destination();
     assert!(!state.export_job.active && state.destination_review.is_none());
@@ -1652,7 +1652,7 @@ fn finished_scan_message_wraps_at_the_full_width() {
     ui.set_page(1);
     i18n::with_language(i18n::Language::German, || {
         ui_text::apply(&ui);
-        let mut state = Reclaim::default();
+        let mut state = AppState::default();
         state.status = "Scan finished with unreadable areas. Some files could not be checked. The drive may be failing: recover the files you need now and avoid repeated scans.".into();
         state.sync_ui(&ui);
         let snapshot = ui.window().take_snapshot().unwrap();
@@ -1663,7 +1663,7 @@ fn finished_scan_message_wraps_at_the_full_width() {
         // Wrapped at the row's width this is two or three lines, not a word per line.
         assert!(headline.size().width > 300.0, "{:?}", headline.size());
         assert!(headline.size().height < 70.0, "{:?}", headline.size());
-        if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+        if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
             image::save_buffer(
                 format!("{directory}/status-de-finished.png"),
                 snapshot.as_bytes(),
@@ -1691,7 +1691,7 @@ fn stop_buttons_are_filled_red_in_light_and_dark() {
     ui.window().set_size(slint::PhysicalSize::new(900, 640));
     ui_text::apply(&ui);
     ui.set_page(1);
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.results.push(Found {
         offset: 0,
         size: 2048,
@@ -1701,7 +1701,7 @@ fn stop_buttons_are_filled_red_in_light_and_dark() {
         resident_data: None,
         ntfs: None,
         extents: None,
-        validation: reclaim::Validation::StructureChecked,
+        validation: phnv::Validation::StructureChecked,
     });
     state.busy = true;
     state.export_job.active = true;
@@ -1754,7 +1754,7 @@ fn about_links_open_only_fixed_project_pages() {
     let urls: Vec<&str> = links.into_iter().map(about_link_url).collect();
     for url in &urls {
         assert!(
-            url.starts_with("https://github.com/vanhieuca6795/reclaim"),
+            url.starts_with("https://github.com/vanhieuca6795/phnv"),
             "{url}"
         );
     }
@@ -1910,10 +1910,10 @@ fn about_rows_are_keyboard_buttons_with_descriptions() {
 }
 
 /// Renders the whole Settings page, About card included, when previews are
-/// requested. Run with `RECLAIM_PREVIEW_DIR=dir cargo test about_card_previews`.
+/// requested. Run with `PHNV_PREVIEW_DIR=dir cargo test about_card_previews`.
 #[test]
 fn about_card_previews() {
-    let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") else {
+    let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") else {
         return;
     };
     std::fs::create_dir_all(&directory).unwrap();
@@ -1984,7 +1984,7 @@ fn nested_sources_show_one_unlocked_chain_with_a_system_warning() {
         parent: parent.map(Into::into),
         system: false,
     };
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.drives = drives::nest(vec![
         volume("/dev/nvme0n1p1", "Mounted at /boot/efi", None),
         volume("/dev/dm-1", "Mounted at /", Some("/dev/dm-0")),
@@ -2040,7 +2040,7 @@ fn an_opened_disk_image_is_listed_selected_with_its_own_icon() {
     )))
     .ok();
     let ui = AppWindow::new().unwrap();
-    let mut state = Reclaim::default();
+    let mut state = AppState::default();
     state.drives.push(phone());
     let image = PathBuf::from("/images/card.img");
     state.opened_image = Some((image.clone(), 64 << 20));
@@ -2059,7 +2059,7 @@ fn an_opened_disk_image_is_listed_selected_with_its_own_icon() {
 }
 
 /// Renders each step of the update flow for visual review:
-/// `RECLAIM_PREVIEW_DIR=/tmp/p cargo test --bin reclaim update_flow_previews -- --ignored`
+/// `PHNV_PREVIEW_DIR=/tmp/p cargo test --bin phnv update_flow_previews -- --ignored`
 #[test]
 #[ignore = "renders preview images on request"]
 fn update_flow_previews() {
@@ -2070,8 +2070,7 @@ fn update_flow_previews() {
         },
     )))
     .unwrap();
-    let directory =
-        std::env::var("RECLAIM_PREVIEW_DIR").unwrap_or_else(|_| "update-previews".into());
+    let directory = std::env::var("PHNV_PREVIEW_DIR").unwrap_or_else(|_| "update-previews".into());
     std::fs::create_dir_all(&directory).unwrap();
     let ui = AppWindow::new().unwrap();
     ui.set_version("0.2.5".into());
@@ -2190,7 +2189,7 @@ fn update_flow_previews() {
             ui.set_update_status(i18n::t("Installing update…").into());
             ui.set_update_progress(1.0);
             shot("installing");
-            ui.set_update_status(i18n::t("Restarting Reclaim…").into());
+            ui.set_update_status(i18n::t("Restarting PHNV…").into());
             shot("restarting");
             reset();
             ui.set_update_status(
@@ -2420,7 +2419,7 @@ fn quick_check_opens_a_read_only_image_report_from_sources() {
     data[1027..1035].copy_from_slice(b"NTFS    ");
     std::fs::write(&path, data).unwrap();
     let ui = AppWindow::new().unwrap();
-    let state = Rc::new(RefCell::new(Reclaim::default()));
+    let state = Rc::new(RefCell::new(AppState::default()));
     state.borrow_mut().source = Some(path.clone());
     state.borrow_mut().opened_image = Some((path, 4096));
     register_drive_checks(&ui, &state);
@@ -2444,7 +2443,7 @@ fn quick_check_opens_a_read_only_image_report_from_sources() {
     wait_for_check();
     let save_preview = |name: &str| {
         let snapshot = ui.window().take_snapshot().unwrap();
-        if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+        if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
             std::fs::create_dir_all(&directory).unwrap();
             image::save_buffer(
                 std::path::Path::new(&directory).join(name),
@@ -2562,7 +2561,7 @@ fn quick_check_opens_a_read_only_image_report_from_sources() {
     assert!(ui.get_sector_dump().contains("^^"));
     assert!(ui.get_sector_dump().contains("--"));
     let snapshot = ui.window().take_snapshot().unwrap();
-    if let Ok(directory) = std::env::var("RECLAIM_PREVIEW_DIR") {
+    if let Ok(directory) = std::env::var("PHNV_PREVIEW_DIR") {
         std::fs::create_dir_all(&directory).unwrap();
         image::save_buffer(
             std::path::Path::new(&directory).join("sector-comparison.png"),

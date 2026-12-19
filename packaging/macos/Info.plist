@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-<key>CFBundleName</key><string>Reclaim</string>
-<key>CFBundleDisplayName</key><string>Reclaim</string>
-<key>CFBundleIdentifier</key><string>io.github.vanhieuca6795.reclaim</string>
-<key>CFBundleExecutable</key><string>reclaim</string>
-<key>CFBundleIconFile</key><string>reclaim.icns</string>
+<key>CFBundleName</key><string>PHNV</string>
+<key>CFBundleDisplayName</key><string>PHNV</string>
+<key>CFBundleIdentifier</key><string>io.github.vanhieuca6795.phnv</string>
+<key>CFBundleExecutable</key><string>phnv</string>
+<key>CFBundleIconFile</key><string>phnv.icns</string>
 <key>CFBundlePackageType</key><string>APPL</string>
 <key>CFBundleShortVersionString</key><string>0.2.9</string>
 <key>CFBundleVersion</key><string>0.2.9</string>

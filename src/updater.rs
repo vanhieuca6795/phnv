@@ -20,9 +20,9 @@ use std::{
     time::Duration,
 };
 
-const REPO: &str = "vanhieuca6795/reclaim";
+const REPO: &str = "vanhieuca6795/phnv";
 const MAX_BINARY: u64 = 128 * 1024 * 1024;
-const USER_AGENT: &str = concat!("Reclaim/", env!("CARGO_PKG_VERSION"));
+const USER_AGENT: &str = concat!("PHNV/", env!("CARGO_PKG_VERSION"));
 const MAX_SIGNATURE: u64 = 4096;
 #[cfg(not(test))]
 const TRUSTED_KEY: &str = include_str!("../packaging/update-signing.pub");
@@ -47,7 +47,7 @@ pub struct Release {
 
 pub fn asset_name() -> String {
     format!(
-        "reclaim-{}-{}{}",
+        "phnv-{}-{}{}",
         std::env::consts::OS,
         std::env::consts::ARCH,
         if cfg!(windows) { ".exe" } else { "" }
@@ -132,7 +132,7 @@ pub fn check() -> anyhow::Result<Option<Release>> {
     Ok(Some(release))
 }
 
-const UNSIGNED: &str = "This update is not signed by the Reclaim release key";
+const UNSIGNED: &str = "This update is not signed by the PHNV release key";
 
 /// The trusted comment the release workflow signs into every `.minisig`.
 fn trusted_comment(asset: &str, version: &semver::Version) -> String {
@@ -145,7 +145,7 @@ fn signed_comment(release: &Release) -> String {
 
 /// The Debian package's release file name; the packaging script uses the same.
 pub fn deb_asset(version: &semver::Version) -> String {
-    format!("reclaim_{version}_amd64.deb")
+    format!("phnv_{version}_amd64.deb")
 }
 
 /// Decode `text` and check it was made by the release key with exactly
@@ -189,7 +189,7 @@ pub struct ProtectedPackage {
 }
 
 /// The checks of the privileged half of a Debian update, run as root through
-/// `pkexec` as `/usr/bin/reclaim --install-deb-update <version> <package>`.
+/// `pkexec` as `/usr/bin/phnv --install-deb-update <version> <package>`.
 /// The caller confirms it runs as root and hands only [`ProtectedPackage::path`]
 /// to the package manager.
 ///
@@ -202,17 +202,17 @@ pub struct ProtectedPackage {
 #[cfg(target_os = "linux")]
 pub fn protect_deb_update(args: &[std::ffi::OsString]) -> anyhow::Result<ProtectedPackage> {
     let [flag, version, package] = args else {
-        bail!(diagnostic("This command is used only by Reclaim's updater"));
+        bail!(diagnostic("This command is used only by PHNV's updater"));
     };
     if flag != INSTALL_DEB_FLAG {
-        bail!(diagnostic("This command is used only by Reclaim's updater"));
+        bail!(diagnostic("This command is used only by PHNV's updater"));
     }
     let current = current_version();
     let version = version
         .to_str()
         .and_then(|v| semver::Version::parse(v).ok())
         .filter(|v| v.pre.is_empty() && v.build.is_empty() && *v > current)
-        .with_context(|| diagnostic("Not a newer Reclaim version"))?;
+        .with_context(|| diagnostic("Not a newer PHNV version"))?;
     let package = std::path::Path::new(package);
     let mut text = String::new();
     regular_file(&signature_path(package))?
@@ -254,7 +254,7 @@ fn regular_file(path: &std::path::Path) -> anyhow::Result<std::fs::File> {
 fn protected_dir(parent: &std::path::Path) -> anyhow::Result<tempfile::TempDir> {
     use std::os::unix::fs::PermissionsExt;
     tempfile::Builder::new()
-        .prefix("reclaim-update-")
+        .prefix("phnv-update-")
         .permissions(std::fs::Permissions::from_mode(0o700))
         .tempdir_in(parent)
         .map_err(|e| anyhow!(diagnostic(&format!("Could not prepare the update: {e}"))))
@@ -327,7 +327,7 @@ fn parse_release_after(
         .find(|a| a["name"].as_str() == Some(&signature_name))
         .and_then(|a| a["browser_download_url"].as_str())
         .filter(|url| *url == release_url(tag, &signature_name))
-        .context("This update is not signed by the Reclaim release key")?
+        .context("This update is not signed by the PHNV release key")?
         .to_owned();
     let url = asset["browser_download_url"]
         .as_str()
@@ -362,7 +362,7 @@ fn parse_release_after(
 
 /// The Velopack full package that `Update.exe apply` installs. The setup
 /// executable is only for first installs and is never run by the updater.
-const WINDOWS_PACKAGE: &str = "reclaim-windows-x86_64-full.nupkg";
+const WINDOWS_PACKAGE: &str = "phnv-windows-x86_64-full.nupkg";
 
 /// Installed packages must be updated as packages to preserve receipts and uninstall metadata.
 pub fn installer_download(release: &Release) -> Option<String> {
@@ -438,10 +438,7 @@ fn expect_installer(release: &Release) -> anyhow::Result<()> {
 
 fn installer_name(executable: &std::path::Path, version: &semver::Version) -> Option<String> {
     if cfg!(target_os = "linux")
-        && matches!(
-            executable.to_str(),
-            Some("/usr/bin/reclaim" | "/bin/reclaim")
-        )
+        && matches!(executable.to_str(), Some("/usr/bin/phnv" | "/bin/phnv"))
     {
         Some(deb_asset(version))
     } else if cfg!(target_os = "macos")
@@ -449,7 +446,7 @@ fn installer_name(executable: &std::path::Path, version: &semver::Version) -> Op
             .ancestors()
             .any(|p| p.extension().is_some_and(|e| e == "app"))
     {
-        Some(format!("reclaim-macos-{}.pkg", std::env::consts::ARCH))
+        Some(format!("phnv-macos-{}.pkg", std::env::consts::ARCH))
     } else if cfg!(windows) {
         Some(WINDOWS_PACKAGE.into())
     } else {
@@ -486,7 +483,7 @@ pub fn install_with_progress(release: &Release, progress: impl Fn(u64, u64)) -> 
     )?;
     file.as_file().sync_all()?;
     replace_executable(&executable, file.path()).map_err(|e| {
-        anyhow!("Could not install update: {e}. Move Reclaim to a writable folder and retry.")
+        anyhow!("Could not install update: {e}. Move PHNV to a writable folder and retry.")
     })
 }
 
@@ -619,7 +616,7 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
         serde_json::json!({"draft":false,"prerelease":false,"tag_name":"v99.0.0",
             "body":"What's new", "assets":[{"name":"test", "size":123,
             "digest":format!("sha256:{}", "a".repeat(64)),
-            "browser_download_url":"https://github.com/vanhieuca6795/reclaim/releases/download/v99.0.0/test"},
+            "browser_download_url":"https://github.com/vanhieuca6795/phnv/releases/download/v99.0.0/test"},
             signature_asset("test")]})
     }
     /// A parsed release for the 3-byte payload b"abc", signed by the test key.
@@ -633,7 +630,7 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
     #[test]
     fn replacement_uses_filesystem_apis_and_preserves_permissions() {
         let dir = tempfile::tempdir().unwrap();
-        let installed = dir.path().join("reclaim");
+        let installed = dir.path().join("phnv");
         let downloaded = dir.path().join("download");
         std::fs::write(&installed, b"old").unwrap();
         std::fs::write(&downloaded, b"new").unwrap();
@@ -659,20 +656,18 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
     fn portable_and_packaged_update_paths() {
         let version = semver::Version::parse("1.2.3").unwrap();
         #[cfg(not(windows))]
-        assert!(installer_name(std::path::Path::new("/tmp/reclaim"), &version).is_none());
+        assert!(installer_name(std::path::Path::new("/tmp/phnv"), &version).is_none());
         #[cfg(windows)]
-        assert!(
-            installer_name(std::path::Path::new("C:/portable/reclaim.exe"), &version).is_some()
-        );
+        assert!(installer_name(std::path::Path::new("C:/portable/phnv.exe"), &version).is_some());
         #[cfg(target_os = "linux")]
         assert_eq!(
-            installer_name(std::path::Path::new("/usr/bin/reclaim"), &version).as_deref(),
-            Some("reclaim_1.2.3_amd64.deb")
+            installer_name(std::path::Path::new("/usr/bin/phnv"), &version).as_deref(),
+            Some("phnv_1.2.3_amd64.deb")
         );
         #[cfg(target_os = "macos")]
         assert!(
             installer_name(
-                std::path::Path::new("/Applications/Reclaim.app/Contents/MacOS/reclaim"),
+                std::path::Path::new("/Applications/PHNV.app/Contents/MacOS/phnv"),
                 &version
             )
             .unwrap()
@@ -720,7 +715,7 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
                 .get(&format!(
                     "https://api.github.com/repos/{REPO}/releases/latest"
                 ))
-                .header("User-Agent", "Reclaim-update-test")
+                .header("User-Agent", "PHNV-update-test")
                 .call()
                 .unwrap()
                 .body_mut()
@@ -734,9 +729,9 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
         let name = if cfg!(windows) {
             WINDOWS_PACKAGE.into()
         } else if cfg!(target_os = "macos") {
-            format!("reclaim-macos-{}.pkg", std::env::consts::ARCH)
+            format!("phnv-macos-{}.pkg", std::env::consts::ARCH)
         } else {
-            format!("reclaim_{version}_amd64.deb")
+            format!("phnv_{version}_amd64.deb")
         };
         let selected = parse_release_after(&json, &name, &semver::Version::new(0, 0, 0))
             .unwrap()
@@ -758,9 +753,9 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
     fn packages_use_their_own_download_size_and_checksum() {
         let mut json = release();
         let mut package = json["assets"][0].clone();
-        package["name"] = "reclaim_99.0.0_amd64.deb".into();
+        package["name"] = "phnv_99.0.0_amd64.deb".into();
         package["browser_download_url"] =
-            format!("https://github.com/{REPO}/releases/download/v99.0.0/reclaim_99.0.0_amd64.deb")
+            format!("https://github.com/{REPO}/releases/download/v99.0.0/phnv_99.0.0_amd64.deb")
                 .into();
         package["digest"] = format!("sha256:{}", "b".repeat(64)).into();
         package["size"] = 456.into();
@@ -768,8 +763,8 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
         json["assets"]
             .as_array_mut()
             .unwrap()
-            .push(signature_asset("reclaim_99.0.0_amd64.deb"));
-        let selected = parse_release(&json, "reclaim_99.0.0_amd64.deb")
+            .push(signature_asset("phnv_99.0.0_amd64.deb"));
+        let selected = parse_release(&json, "phnv_99.0.0_amd64.deb")
             .unwrap()
             .unwrap();
         assert_eq!(selected.size, 456);
@@ -903,13 +898,10 @@ MbpIWMky15o9MmvgFruTTeC1TX8xqIARe0bHCg69++aqfnx8HJDHPdy6DG0miEizEhAabxrfS0lYPwBT
             )
             .is_err()
         );
+        assert_eq!(deb_asset(&"1.2.3".parse().unwrap()), "phnv_1.2.3_amd64.deb");
         assert_eq!(
-            deb_asset(&"1.2.3".parse().unwrap()),
-            "reclaim_1.2.3_amd64.deb"
-        );
-        assert_eq!(
-            signature_path(std::path::Path::new("/a/reclaim_1.2.3_amd64.deb")),
-            std::path::PathBuf::from("/a/reclaim_1.2.3_amd64.deb.minisig")
+            signature_path(std::path::Path::new("/a/phnv_1.2.3_amd64.deb")),
+            std::path::PathBuf::from("/a/phnv_1.2.3_amd64.deb.minisig")
         );
     }
 

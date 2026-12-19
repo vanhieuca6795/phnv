@@ -1,10 +1,10 @@
 [package]
-name = "reclaim"
+name = "phnv"
 version = "0.2.9"
 edition = "2024"
 license = "MIT"
 authors = ["Chickenzero"]
-repository = "https://github.com/vanhieuca6795/reclaim"
+repository = "https://github.com/vanhieuca6795/phnv"
 description = "Read-only disk image carving and file recovery"
 
 [dependencies]

@@ -1586,9 +1586,9 @@ fn stage_recovery(
     } else {
         directory
     };
-    // A visible prefix, so a leftover from a crash is recognizable as Reclaim's.
+    // A visible prefix, so a leftover from a crash is recognizable as PHNV's.
     let mut output = tempfile::Builder::new()
-        .prefix("reclaim-partial-")
+        .prefix("phnv-partial-")
         .tempfile_in(directory)?;
     let copied = io::copy(&mut FoundReader::new(input, found)?, &mut output)?;
     if copied != found.size {

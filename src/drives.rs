@@ -42,7 +42,7 @@ impl Drive {
     }
     pub fn display_name(&self) -> String {
         if self.name_is_message {
-            reclaim::i18n::t(&self.name)
+            phnv::i18n::t(&self.name)
         } else {
             self.name.clone()
         }
@@ -180,7 +180,7 @@ pub fn open_source(path: &Path) -> io::Result<File> {
             if e.kind() == io::ErrorKind::PermissionDenied {
                 return Err(io::Error::new(
                     e.kind(),
-                    "Windows denied access. For physical drives, restart Reclaim with Run as administrator, or open a disk image. BitLocker volumes must be unlocked first.",
+                    "Windows denied access. For physical drives, restart PHNV with Run as administrator, or open a disk image. BitLocker volumes must be unlocked first.",
                 ));
             }
             #[cfg(target_os = "macos")]
@@ -289,9 +289,9 @@ fn nvme_health(data: &[u8]) -> Option<(Health, String, String)> {
         Health::Good
     };
     let mut summary = vec![if warning == 0 {
-        reclaim::i18n::t("NVMe · no critical warnings reported")
+        phnv::i18n::t("NVMe · no critical warnings reported")
     } else {
-        reclaim::i18n::t(&format!("NVMe critical warning · 0x{warning:02x}"))
+        phnv::i18n::t(&format!("NVMe critical warning · 0x{warning:02x}"))
     }];
     if temp > 0 {
         summary.push(field(
@@ -330,11 +330,11 @@ mod health_tests {
 mod tests {
     use super::*;
     #[test]
-    #[ignore = "requires RECLAIM_TEST_DEVICE and read-only desktop authorization"]
+    #[ignore = "requires PHNV_TEST_DEVICE and read-only desktop authorization"]
     fn live_named_volume_can_read_data() {
         use std::io::Read;
         let path =
-            PathBuf::from(std::env::var_os("RECLAIM_TEST_DEVICE").expect("explicit test device"));
+            PathBuf::from(std::env::var_os("PHNV_TEST_DEVICE").expect("explicit test device"));
         let drive = discover()
             .unwrap()
             .into_iter()
@@ -342,8 +342,7 @@ mod tests {
             .expect("named volume must be offered as a scan source");
         let handle = open_source(&path).expect("read-only volume authorization");
         let limit = drive.size.min(16 * 1024 * 1024);
-        let mut source =
-            reclaim::SourceReader::new(handle, drive.sector_size, Some(limit)).unwrap();
+        let mut source = phnv::SourceReader::new(handle, drive.sector_size, Some(limit)).unwrap();
         let count = source
             .read(&mut [0; 4096])
             .expect("read first sector window");
@@ -355,15 +354,15 @@ mod tests {
         );
         let mut scanned = 0;
         let mut candidates = 0;
-        reclaim::scan_reader(
+        phnv::scan_reader(
             &mut source,
             &std::sync::atomic::AtomicBool::new(false),
             |event| match event {
-                reclaim::Event::Progress(bytes) => scanned = bytes,
-                reclaim::Event::Found(_) => candidates += 1,
-                reclaim::Event::Checking { .. }
-                | reclaim::Event::UnusedSpace { .. }
-                | reclaim::Event::Unreadable { .. } => {}
+                phnv::Event::Progress(bytes) => scanned = bytes,
+                phnv::Event::Found(_) => candidates += 1,
+                phnv::Event::Checking { .. }
+                | phnv::Event::UnusedSpace { .. }
+                | phnv::Event::Unreadable { .. } => {}
             },
         )
         .unwrap();

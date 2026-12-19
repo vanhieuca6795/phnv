@@ -18,11 +18,11 @@ export global Strings {
     in-out property <string> partition-table: "Partition table";
     in-out property <string> drive-health: "SMART and NVMe health";
     in-out property <string> quick-check: "Quick Drive Check";
-    in-out property <string> window-title: "Reclaim - File Recovery";
+    in-out property <string> window-title: "PHNV - File Recovery";
     in-out property <string> language: "Language";
     in-out property <string> appearance: "Appearance";
     in-out property <string> debug-logging: "Debug logging";
-    in-out property <string> debug-log-description: "Records scan and recovery checkpoints in reclaim-debug.log.";
+    in-out property <string> debug-log-description: "Records scan and recovery checkpoints in phnv-debug.log.";
     in-out property <string> enable-logging: "Enable logging";
     in-out property <string> disable-logging: "Disable logging";
     in-out property <string> diagnostic-write-error: "The diagnostic log could not be written.";
@@ -30,7 +30,7 @@ export global Strings {
 
     in-out property <string> no-source-selected: "No source selected";
     in-out property <string> select-a-file-to-inspect: "Select a file to inspect its details.";
-    in-out property <string> reclaim: "Reclaim";
+    in-out property <string> phnv: "PHNV";
     in-out property <string> a-second-chance-for-your: "A second chance for your files";
     in-out property <string> sources: "Sources";
     in-out property <string> recovered-files: "Recovered files";
@@ -121,7 +121,7 @@ export global Strings {
     in-out property <string> choose-another-folder: "Choose another folder";
     in-out property <string> save-here-anyway: "Save here anyway";
     in-out property <string> cancel: "Cancel";
-    in-out property <string> phones-and-cameras-connect-for: "Phones and cameras connect for file transfer only, so Reclaim can’t search them for deleted files. If yours has a memory card, put the card in a card reader and scan it here. Also check its Trash or Recently deleted folder.";
+    in-out property <string> phones-and-cameras-connect-for: "Phones and cameras connect for file transfer only, so PHNV can’t search them for deleted files. If yours has a memory card, put the card in a card reader and scan it here. Also check its Trash or Recently deleted folder.";
 }
 import { ScrollView, ListView as NativeListView, Palette as NativePalette } from "std-widgets.slint";
 // volume: a filesystem. locked/unlocked: an encrypted container. image: a disk image file.
@@ -148,26 +148,26 @@ export global Palette {
     // The widget style resolves the system scheme; its background tells us which one it picked.
     property <color> native-background: NativePalette.background;
     out property <bool> dark: theme == 2 || (theme == 0 && native-background.to-hsv().value < 0.5);
-    // Cool neutrals with one blue accent. Text tokens keep at least 4.5:1 on
+    // Cool neutrals with one brand red accent. Text tokens keep at least 4.5:1 on
     // every background token in both themes, and white keeps 4.5:1 on each primary state.
     out property <color> bg: dark ? #14171c : #f5f7fa;
     out property <color> surface: dark ? #1c2027 : #ffffff;
     out property <color> subtle: dark ? #262b33 : #eef1f5;
     out property <color> hover: dark ? #22272f : #f4f6f9;
-    out property <color> selected: dark ? #1f3150 : #e8effd;
+    out property <color> selected: dark ? #4a2430 : #fbe9ed;
     // Soft accent behind row icons, so groups read as one family without competing with buttons.
-    out property <color> tint: dark ? #1e2a40 : #eaf0fd;
+    out property <color> tint: dark ? #352026 : #fceff2;
     out property <color> line: dark ? #2e343e : #e2e6ed;
     out property <color> ink: dark ? #e9edf3 : #111827;
     out property <color> muted: dark ? #a0a9b8 : #556074;
     // Supporting text that must stay readable, between ink and muted.
     out property <color> secondary: dark ? #c5ccd7 : #364152;
-    out property <color> accent: dark ? #93b4ff : #2457d6;
-    out property <color> primary: dark ? #3a6ad8 : #2457d6;
-    out property <color> primary-hover: dark ? #3363d0 : #1e4cc2;
-    out property <color> primary-pressed: dark ? #2d59bd : #1a42aa;
+    out property <color> accent: dark ? #ff9aa8 : #b8324b;
+    out property <color> primary: dark ? #c2374d : #b8324b;
+    out property <color> primary-hover: dark ? #b8324b : #a82a43;
+    out property <color> primary-pressed: dark ? #a82a43 : #962039;
     out property <color> danger: dark ? #ff9e97 : #b42318;
-    // Soft red behind a warning icon, as tint is behind the blue ones.
+    // Soft red behind a warning icon, distinct from the brand tint.
     out property <color> danger-tint: dark ? #3b2224 : #fdecea;
     // Healthy and cautionary counterparts for the drive check verdict.
     out property <color> good: dark ? #7fe0a8 : #067647;
@@ -961,7 +961,7 @@ component TitleBar inherits Rectangle {
 
 export component AppWindow inherits Window {
     title: Strings.window-title;
-    icon: @image-url("../assets/icons/reclaim.png");
+    icon: @image-url("../assets/icons/phnv.png");
     preferred-width: 1160px; preferred-height: 780px; min-width: 900px; min-height: 640px;
     background: Palette.bg; default-font-family: "DejaVu Sans"; default-font-size: 13px;
     // Draw our own title bar (Windows, Linux). macOS keeps its native traffic lights.
@@ -1103,8 +1103,8 @@ export component AppWindow inherits Window {
                 // Brand: icon and name kept together at the inline start; drags the window.
                 Rectangle { height: 36px;
                     Row { alignment: start; spacing: 8px;
-                        Image { width: 32px; height: 32px; source: @image-url("../assets/icons/reclaim-64.png"); }
-                        Label { text: Strings.reclaim; color: Palette.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 0; }
+                        Image { width: 32px; height: 32px; source: @image-url("../assets/icons/phnv-64.png"); }
+                        Label { text: Strings.phnv; color: Palette.ink; font-size: 19px; font-weight: 700; vertical-alignment: center; horizontal-stretch: 0; }
                     }
                     if root.custom-frame : WindowMoveArea { }
                 }
@@ -1125,7 +1125,7 @@ export component AppWindow inherits Window {
                 Rectangle { height: 12px; }
                 // Footer: product and version, aligned with the card's text.
                 Row { alignment: start; spacing: 6px; padding-left: 12px; padding-right: 12px; height: 18px;
-                    Label { text: Strings.reclaim; color: Palette.muted; font-size: 11px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; }
+                    Label { text: Strings.phnv; color: Palette.muted; font-size: 11px; font-weight: 600; vertical-alignment: center; horizontal-stretch: 0; }
                     DeviceTag { text: "v" + root.version; }
                 }
             }
@@ -1524,7 +1524,7 @@ export component AppWindow inherits Window {
                         if root.can-open-saved-folder : Action { height: 32px; fit: true; quiet: true; text: Strings.open-folder; icon: @image-url("icons/folder.svg"); clicked => { root.open-saved-folder(); } }
                     }
                     // While recovering, the same button turns red and stops the recovery.
-                    Action { width: 264px; height: 40px; text: root.recovering ? Strings.stop-recovery : Strings.recover-selected; icon: root.recovering ? @image-url("icons/stop.svg") : @image-url("icons/reclaim.svg"); primary: !root.recovering; stop: root.recovering; enabled: root.can-recover; clicked => { root.recover(); } }
+                    Action { width: 264px; height: 40px; text: root.recovering ? Strings.stop-recovery : Strings.recover-selected; icon: root.recovering ? @image-url("icons/stop.svg") : @image-url("icons/recover.svg"); primary: !root.recovering; stop: root.recovering; enabled: root.can-recover; clicked => { root.recover(); } }
                 }
             }
             // Settings & help: preferences, then guidance, then version and project details.
@@ -1618,9 +1618,9 @@ export component AppWindow inherits Window {
                 Rectangle { height: 8px; }
                 GroupTitle { text: Strings.about; }
                 Card { VerticalLayout {
-                    SettingRow { icon: @image-url("../assets/icons/reclaim-64.png"); full-colour-icon: true; title: Strings.reclaim; detail: Strings.built-with-rust-and-slint; }
+                    SettingRow { icon: @image-url("../assets/icons/phnv-64.png"); full-colour-icon: true; title: Strings.phnv; detail: Strings.built-with-rust-and-slint; }
                     RowDivider { }
-                    LinkRow { icon: @image-url("icons/github.svg"); title: Strings.source-code; detail: "github.com/vanhieuca6795/reclaim"; clicked => { root.open-link(AboutLink.source); } }
+                    LinkRow { icon: @image-url("icons/github.svg"); title: Strings.source-code; detail: "github.com/vanhieuca6795/phnv"; clicked => { root.open-link(AboutLink.source); } }
                     RowDivider { }
                     LinkRow { icon: @image-url("icons/bug.svg"); title: Strings.report-a-problem; detail: Strings.open-an-issue-on-github; clicked => { root.open-link(AboutLink.issues); } }
                     RowDivider { }

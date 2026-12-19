@@ -1,6 +1,6 @@
 #![no_main]
 use libfuzzer_sys::fuzz_target;
-use reclaim::{Event, SourceReader};
+use phnv::{Event, SourceReader};
 use std::{io::Cursor, sync::atomic::AtomicBool};
 
 fuzz_target!(|data: &[u8]| {
@@ -11,10 +11,10 @@ fuzz_target!(|data: &[u8]| {
         let mut source =
             SourceReader::new(Cursor::new(data), alignment, Some(data.len() as u64)).unwrap();
         let mut total = 0;
-        let _result = reclaim::scan_unused_reader(
+        let _result = phnv::scan_unused_reader(
             &mut source,
             data.len() as u64,
-            reclaim::ScanMedia::ALL,
+            phnv::ScanMedia::ALL,
             &AtomicBool::new(false),
             |event| match event {
                 Event::UnusedSpace { bytes, .. } => {

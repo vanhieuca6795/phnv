@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Reclaim
+Name=PHNV
 Comment=Recover files from drives and disk images
-Exec=reclaim
-Icon=${SNAP}/meta/gui/reclaim.png
+Exec=phnv
+Icon=${SNAP}/meta/gui/phnv.png
 Terminal=false
 Categories=System;Filesystem;
 Keywords=recovery;disk;files;
-StartupWMClass=reclaim_reclaim
+StartupWMClass=phnv_phnv

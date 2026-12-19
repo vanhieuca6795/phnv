@@ -1,6 +1,6 @@
 # Third-party notices
 
-Reclaim's own source code and documentation are licensed under the MIT License;
+PHNV's own source code and documentation are licensed under the MIT License;
 see [LICENSE](LICENSE).
 
 ## Country flag icons

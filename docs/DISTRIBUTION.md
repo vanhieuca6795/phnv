@@ -3,7 +3,7 @@
 ## Fork maintainer note
 
 This fork publishes under the Chickenzero brand from
-`github.com/vanhieuca6795/reclaim`. The compiled update signing public key in
+`github.com/vanhieuca6795/phnv`. The compiled update signing public key in
 `packaging/update-signing.pub` and the `UPDATE_SIGNING_KEY` secret belong to
 the upstream project. Before publishing fork releases, generate a new Minisign
 keypair, replace `packaging/update-signing.pub` with its public half, set
@@ -13,38 +13,38 @@ different key.
 
 ## WinGet
 
-The package id is `vanhieuca6795.Reclaim`. Publishing requires the fork
+The package id is `vanhieuca6795.PHNV`. Publishing requires the fork
 maintainer (Chickenzero) to submit manifests under that identifier; no upstream
 WinGet submission is reused. Publication depends on Microsoft's review and
 checks.
 
 ```powershell
-winget install --id vanhieuca6795.Reclaim --exact
+winget install --id vanhieuca6795.PHNV --exact
 ```
 
-For each new release, add `packaging/winget/manifests/v/vanhieuca6795/Reclaim/<version>/`
+For each new release, add `packaging/winget/manifests/v/vanhieuca6795/PHNV/<version>/`
 with the three manifest files, point the installer URL at that version's
-`reclaim-windows-x86_64-setup.exe` (never at `latest`), hash the actual file, and
+`phnv-windows-x86_64-setup.exe` (never at `latest`), hash the actual file, and
 submit an update PR to `microsoft/winget-pkgs`. The WinGet workflow validates any
 manifests in that folder. The account owner must personally handle any required
 Contributor License Agreement acceptance.
 
 The Velopack setup needs `InstallerType: exe`, `Scope: user`, `InstallerSwitches`
 with `Silent: --silent` and `SilentWithProgress: --silent`, and
-`ProductCode: vanhieuca6795.Reclaim` (the Velopack package id, which is also its
-uninstall entry). It installs to `%LocalAppData%\vanhieuca6795.Reclaim`. Check the
+`ProductCode: vanhieuca6795.PHNV` (the Velopack package id, which is also its
+uninstall entry). It installs to `%LocalAppData%\vanhieuca6795.PHNV`. Check the
 uninstall entry name on a real install before the first submission.
 
 ## Standalone Flatpak
 
-The Flatpak application ID is `io.github.vanhieuca6795.reclaim`, corresponding to
-`vanhieuca6795/reclaim` on GitHub. The same identifier is used by the native
+The Flatpak application ID is `io.github.vanhieuca6795.phnv`, corresponding to
+`vanhieuca6795/phnv` on GitHub. The same identifier is used by the native
 Linux desktop entry and the macOS bundle.
 The Flatpak edition supports recovery from raw disk images through the desktop
 file chooser. Direct physical-drive access requires the native package. No home,
 host filesystem, raw device, network, system bus, or host process execution
 permissions are granted. Sources and recovery folders are selected through the
-desktop portals. Reclaim disables its installer-based updater inside Flatpak.
+desktop portals. PHNV disables its installer-based updater inside Flatpak.
 
 Prerequisites: Rust via rustup, Python 3.11+, Flatpak, the Freedesktop Platform and SDK 25.08,
 and the Rust dependencies in the Cargo cache.
@@ -54,8 +54,8 @@ flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/fl
 flatpak install --user flathub org.freedesktop.Sdk//25.08 org.freedesktop.Platform//25.08
 cargo fetch --locked --target x86_64-unknown-linux-gnu
 packaging/flatpak/build.sh
-flatpak install --user ./dist/reclaim-linux-x86_64.flatpak
-flatpak run io.github.vanhieuca6795.reclaim
+flatpak install --user ./dist/phnv-linux-x86_64.flatpak
+flatpak run io.github.vanhieuca6795.phnv
 ```
 
 The script compiles the source inside the SDK, offline, using the installed Rust
@@ -89,7 +89,7 @@ checks. Do not submit this standalone build script as a Flathub manifest.
 
 ## Snap Store
 
-The snap recipe uses the name `reclaim`. Before publishing, the fork maintainer
+The snap recipe uses the name `phnv`. Before publishing, the fork maintainer
 must register that name under their own Snap Store account or change it in
 `snap/snapcraft.yaml`; registration and publication depend on Snap Store review.
 The source recipe is `snap/snapcraft.yaml`; it builds the Rust app in an isolated
@@ -117,19 +117,19 @@ upload steps below expect it, replacing any older local build:
 
 ```sh
 mkdir -p dist
-mv -f reclaim_*_amd64.snap dist/
+mv -f phnv_*_amd64.snap dist/
 ```
 
 The recipe installs Ubuntu's Rustup package and invokes Rust 1.100.0 explicitly, the same version CI pins.
 Toolchain files are installed only in the build environment; they are not shipped
 in the application snap.
 
-The result is `dist/reclaim_<version>_amd64.snap`. Upload and request release with:
+The result is `dist/phnv_<version>_amd64.snap`. Upload and request release with:
 
 ```sh
-snapcraft upload dist/reclaim_<version>_amd64.snap --release=stable
-snapcraft upload-metadata dist/reclaim_<version>_amd64.snap
-snapcraft status reclaim
+snapcraft upload dist/phnv_<version>_amd64.snap --release=stable
+snapcraft upload-metadata dist/phnv_<version>_amd64.snap
+snapcraft status phnv
 ```
 
 The `block-devices` plug, including partition access, requires a Snap Store
@@ -139,15 +139,15 @@ Storage permissions are not requested for automatic connection. They must be
 approved by store reviewers and explicitly connected by the user:
 
 ```sh
-sudo snap connect reclaim:block-devices
-sudo snap connect reclaim:udisks2
-sudo snap connect reclaim:hardware-observe
-sudo snap connect reclaim:mount-observe
-sudo snap connect reclaim:removable-media
+sudo snap connect phnv:block-devices
+sudo snap connect phnv:udisks2
+sudo snap connect phnv:hardware-observe
+sudo snap connect phnv:mount-observe
+sudo snap connect phnv:removable-media
 ```
 
 The last interface is for disk images or recovery folders on removable media.
 Home-folder disk images can be used without raw-device permissions. The Snap
-Store manages updates; Reclaim never tries to install a native `.deb` inside the
+Store manages updates; PHNV never tries to install a native `.deb` inside the
 snap. A registered name or uploaded revision does not mean the package has been
-approved or released. Check `snapcraft status reclaim` for the published channels.
+approved or released. Check `snapcraft status phnv` for the published channels.

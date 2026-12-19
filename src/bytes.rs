@@ -10,9 +10,9 @@
     deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)
 )]
 
-// Reclaim ships 64-bit builds only. This makes a build for a narrower target
+// PHNV ships 64-bit builds only. This makes a build for a narrower target
 // fail to compile instead of quietly depending on `to_usize`'s fallback.
-const _: () = assert!(usize::BITS >= 64, "Reclaim supports 64-bit targets only");
+const _: () = assert!(usize::BITS >= 64, "PHNV supports 64-bit targets only");
 
 /// A size or offset read from scanned data, as an index type. Lossless on
 /// every supported target; the saturating fallback means a value that could

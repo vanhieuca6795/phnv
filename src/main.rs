@@ -36,8 +36,8 @@ mod updates;
 mod ui {
     slint::include_modules!();
 }
-use reclaim::i18n;
-use reclaim::{Event, Found};
+use phnv::i18n;
+use phnv::{Event, Found};
 use slint::{ComponentHandle, Model, ModelRc, VecModel};
 #[cfg(target_os = "linux")]
 use std::io::Write;
@@ -68,7 +68,7 @@ enum CheckResult {
     Partition(std::io::Result<String>),
     Sector(std::io::Result<sector_view::Page>),
 }
-struct Reclaim {
+struct AppState {
     check_receiver: Option<mpsc::Receiver<CheckResult>>,
     check_report: Option<drive_check::Report>,
     viewer: sector_view::Viewer,
@@ -104,7 +104,7 @@ struct Reclaim {
     filter: String,
     category: usize,
     /// The file categories the next scan searches for.
-    media: reclaim::ScanMedia,
+    media: phnv::ScanMedia,
     /// Recovery has its own worker, channel and stop flag, so it can run while
     /// a scan continues and stopping one never stops the other.
     export_job: ExportJob,
@@ -178,7 +178,7 @@ struct ShownFiles {
     /// For each row, in order: its index in `results` and the selection it shows.
     rows: Vec<(usize, bool)>,
 }
-impl Default for Reclaim {
+impl Default for AppState {
     fn default() -> Self {
         Self {
             check_receiver: None,
@@ -214,7 +214,7 @@ impl Default for Reclaim {
             status: FIRST_RUN_STATUS.into(),
             filter: String::new(),
             category: 0,
-            media: reclaim::ScanMedia::ALL,
+            media: phnv::ScanMedia::ALL,
             export_job: ExportJob::default(),
             recovery_status: String::new(),
             started: None,
@@ -234,7 +234,7 @@ const SYSTEM_VOLUME_WARNING: &str =
 const FIRST_RUN_STATUS: &str = "Choose a drive or disk image to get started.";
 /// Status after a scan stops on an error; the error itself is shown under it.
 const SCAN_FAILED_STATUS: &str = "Scan failed. See the details below.";
-impl Reclaim {
+impl AppState {
     fn stop_operation(&mut self) {
         self.cancel.store(true, Ordering::Relaxed);
         self.status = "Stopping after the current step…".into();
@@ -328,7 +328,7 @@ impl Reclaim {
                     return Ok(());
                 }
                 let mut input =
-                    reclaim::SourceReader::new(handle.try_clone()?, alignment, source_size)?;
+                    phnv::SourceReader::new(handle.try_clone()?, alignment, source_size)?;
                 // The user sees this message translated; the send error holds
                 // only the unsent handle.
                 #[expect(
@@ -351,7 +351,7 @@ impl Reclaim {
                     }
                 };
                 if trace.is_none() {
-                    return reclaim::scan_unused_reader(
+                    return phnv::scan_unused_reader(
                         &mut input,
                         size,
                         media,
@@ -359,7 +359,7 @@ impl Reclaim {
                         forward_event,
                     );
                 }
-                reclaim::scan_unused_reader(&mut input, size, media, &cancel, |event| {
+                phnv::scan_unused_reader(&mut input, size, media, &cancel, |event| {
                     if let Some(active) = &mut trace {
                         if diagnostics::debug_enabled() {
                             active.event(&event);
@@ -391,7 +391,7 @@ impl Reclaim {
     }
     /// Whether result `index` passes the category and the (lowercase) search.
     fn shows(&self, index: usize, f: &Found, query: &str) -> bool {
-        (self.category == 0 || reclaim::category_index(f.kind) == self.category)
+        (self.category == 0 || phnv::category_index(f.kind) == self.category)
             && (query.is_empty()
                 || format!(
                     "{} {} {:x} {}",
@@ -565,7 +565,7 @@ impl Reclaim {
                 // Never a cloned handle: it would share the running scan's cursor.
                 let input = preview::Input::new(handle)
                     .map_err(|e| format!("Could not read the scanned source: {e}"))?;
-                let input = reclaim::SourceReader::new(input, alignment, source_size)
+                let input = phnv::SourceReader::new(input, alignment, source_size)
                     .map_err(|e| e.to_string())?;
                 // Stop recovery interrupts a large file mid-copy; its private
                 // temporary file is discarded, never published.
@@ -584,7 +584,7 @@ impl Reclaim {
                     if cancel.load(Ordering::Relaxed) {
                         return Err(stopped(count));
                     }
-                    reclaim::recover_unique(&mut input, &directory, &f, number).map_err(|e| {
+                    phnv::recover_unique(&mut input, &directory, &f, number).map_err(|e| {
                         diagnostics::checkpoint(format_args!(
                             "recovery.write_failed kind={:?} os_error={:?}",
                             e.kind(),
@@ -641,7 +641,7 @@ impl Reclaim {
 }
 /// How long a drive refresh may run before the button stops spinning.
 const DRIVE_REFRESH_PATIENCE: Duration = Duration::from_secs(8);
-impl Reclaim {
+impl AppState {
     fn refresh_drives(&mut self) {
         if self.drives_loading || !drives::AVAILABLE {
             return;
@@ -968,7 +968,7 @@ fn format_bytes(n: u64) -> String {
     }
     format!("{n} B")
 }
-impl Reclaim {
+impl AppState {
     /// The status line and the progress beside it. The line stays on one
     /// steady sentence while scanning; it names a check only when that check
     /// is slow, and then keeps it long enough to read.
@@ -1041,7 +1041,7 @@ impl Reclaim {
         self.sync_drive_refresh(ui);
         let can_check = !self.working() && self.source.is_some();
         ui.set_can_check(can_check);
-        let media_types = (1..reclaim::FILE_CATEGORIES.len())
+        let media_types = (1..phnv::FILE_CATEGORIES.len())
             .map(|category| self.media.contains(category))
             .collect();
         replace_model(&ui.get_media_types(), media_types, |m| {
@@ -1226,7 +1226,7 @@ fn file_item(f: &Found, index: usize) -> FileItem {
     let name = f.recovery_name(index.saturating_add(1));
     FileItem {
         short: i18n::isolate(&shorten_middle(&name, 18, 12)).into(),
-        category: i32::try_from(reclaim::category_index(f.kind)).unwrap_or(0),
+        category: i32::try_from(phnv::category_index(f.kind)).unwrap_or(0),
         name: i18n::isolate(&name).into(),
         kind: f.kind.to_uppercase().into(),
         size: format_bytes(f.size).into(),
@@ -1252,10 +1252,10 @@ fn device_tag(path: &std::path::Path) -> String {
 /// Fixed addresses for the About card. The UI sends only which link, never a URL.
 fn about_link_url(link: AboutLink) -> &'static str {
     match link {
-        AboutLink::Source => "https://github.com/vanhieuca6795/reclaim",
-        AboutLink::Issues => "https://github.com/vanhieuca6795/reclaim/issues",
-        AboutLink::Releases => "https://github.com/vanhieuca6795/reclaim/releases",
-        AboutLink::License => "https://github.com/vanhieuca6795/reclaim/blob/main/LICENSE",
+        AboutLink::Source => "https://github.com/vanhieuca6795/phnv",
+        AboutLink::Issues => "https://github.com/vanhieuca6795/phnv/issues",
+        AboutLink::Releases => "https://github.com/vanhieuca6795/phnv/releases",
+        AboutLink::License => "https://github.com/vanhieuca6795/phnv/blob/main/LICENSE",
     }
 }
 
@@ -1426,26 +1426,26 @@ fn details_text(lines: &[DetailLine]) -> String {
         .collect::<Vec<_>>()
         .join("\n\n")
 }
-/// Desktop file ID (`packaging/linux/io.github.vanhieuca6795.reclaim.desktop`). Linux
+/// Desktop file ID (`packaging/linux/io.github.vanhieuca6795.phnv.desktop`). Linux
 /// desktops, Wayland ones in particular, take the window icon and taskbar
 /// grouping from the `.desktop` file whose name matches the window's app ID.
-const APP_ID: &str = "io.github.vanhieuca6795.reclaim";
+const APP_ID: &str = "io.github.vanhieuca6795.phnv";
 
 fn run() -> Result<(), slint::PlatformError> {
     let ui = AppWindow::new()?;
     // After the platform exists (AppWindow::new sets it up) and before the window
     // is shown, which is when it is created. No effect on Windows/macOS.
     slint::set_xdg_app_id(if update_runtime::flatpak_managed() {
-        "io.github.vanhieuca6795.reclaim"
+        "io.github.vanhieuca6795.phnv"
     } else if update_runtime::snap_managed() {
-        "reclaim_reclaim"
+        "phnv_phnv"
     } else {
         APP_ID
     })?;
     ui.set_updates_managed(update_runtime::package_managed());
     ui_text::apply(&ui);
     ui.set_language(i18n::preference() as i32);
-    let state = Rc::new(RefCell::new(Reclaim::default()));
+    let state = Rc::new(RefCell::new(AppState::default()));
     register_settings(&ui, &state);
     state.borrow_mut().drive_monitor = drives::watch();
     state.borrow_mut().refresh_drives();
@@ -1466,7 +1466,7 @@ fn run() -> Result<(), slint::PlatformError> {
     result
 }
 /// Language, links, the debug log, folder shortcuts and platform extras.
-fn register_settings(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
+fn register_settings(ui: &AppWindow, state: &Rc<RefCell<AppState>>) {
     {
         let weak = ui.as_weak();
         ui.on_change_language(move |i| {
@@ -1578,9 +1578,7 @@ fn register_settings(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
                     slint::quit_event_loop().ok();
                     return;
                 }
-                Ok(false) => {
-                    "Administrator permission was not granted. Reclaim is still open.".into()
-                }
+                Ok(false) => "Administrator permission was not granted. PHNV is still open.".into(),
                 Err(error) => i18n::explain("Could not restart as administrator: {0}", error),
             };
             if let Ok(mut state) = state.try_borrow_mut() {
@@ -1594,7 +1592,7 @@ fn register_settings(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
 }
 /// Source, scan, filter, recovery and selection buttons. Each callback
 /// updates the state and then refreshes the window from it.
-fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
+fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<AppState>>) {
     macro_rules! action {
         ($method:ident, $body:expr) => {{
             let state = state.clone();
@@ -1624,7 +1622,7 @@ fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
             });
         }};
     }
-    action!(on_open_image, |s: &mut Reclaim, _: &AppWindow| {
+    action!(on_open_image, |s: &mut AppState, _: &AppWindow| {
         if !s.working() {
             s.choose_source();
         }
@@ -1641,7 +1639,7 @@ fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
             }
         });
     }
-    action!(on_scan, |s: &mut Reclaim, ui: &AppWindow| {
+    action!(on_scan, |s: &mut AppState, ui: &AppWindow| {
         if ui.get_can_scan() && !s.working() {
             s.start();
             ui.set_page(1);
@@ -1650,14 +1648,14 @@ fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
             reset_preview(ui);
         }
     });
-    action!(on_stop, |s: &mut Reclaim, _: &AppWindow| {
+    action!(on_stop, |s: &mut AppState, _: &AppWindow| {
         s.stop_operation();
     });
-    action!(on_filter, |s: &mut Reclaim, ui: &AppWindow| {
+    action!(on_filter, |s: &mut AppState, ui: &AppWindow| {
         s.filter = ui.get_query().to_string();
         s.category = usize::try_from(ui.get_category()).unwrap_or(0);
     });
-    action!(on_recover, |s: &mut Reclaim, _: &AppWindow| {
+    action!(on_recover, |s: &mut AppState, _: &AppWindow| {
         // Recovery may start while a scan runs; a second press stops it.
         if s.export_job.active {
             s.stop_recovery();
@@ -1669,14 +1667,14 @@ fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
     // drive, or drop it.
     action!(
         on_choose_another_destination,
-        |s: &mut Reclaim, _: &AppWindow| {
+        |s: &mut AppState, _: &AppWindow| {
             s.choose_recovery_folder();
         }
     );
-    action!(on_save_here_anyway, |s: &mut Reclaim, _: &AppWindow| {
+    action!(on_save_here_anyway, |s: &mut AppState, _: &AppWindow| {
         s.save_to_unconfirmed_destination();
     });
-    action!(on_cancel_destination, |s: &mut Reclaim, _: &AppWindow| {
+    action!(on_cancel_destination, |s: &mut AppState, _: &AppWindow| {
         s.destination_review = None;
     });
     action_with!(on_select_drive, |s, i: i32| {
@@ -1713,7 +1711,7 @@ fn register_source_actions(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
     });
 }
 /// Shows a result's details, and its image preview when the type has one.
-fn register_preview(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
+fn register_preview(ui: &AppWindow, state: &Rc<RefCell<AppState>>) {
     {
         let state = Rc::clone(state);
         let weak = ui.as_weak();
@@ -1776,7 +1774,10 @@ fn show_preview(ui: &AppWindow, token: i32, result: Result<image::RgbaImage, Str
         }
     }
 }
-fn register_updates(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) -> Rc<RefCell<updates::Updates>> {
+fn register_updates(
+    ui: &AppWindow,
+    state: &Rc<RefCell<AppState>>,
+) -> Rc<RefCell<updates::Updates>> {
     let updates = updates::Updates::new();
     ui.set_automatic_update_checks(updates.automatic_checks());
     let updates = Rc::new(RefCell::new(updates));
@@ -1835,7 +1836,7 @@ fn register_updates(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) -> Rc<RefCell<
 /// updater's state into the window. Keep the returned timer alive.
 fn start_polling(
     ui: &AppWindow,
-    state: &Rc<RefCell<Reclaim>>,
+    state: &Rc<RefCell<AppState>>,
     updates: &Rc<RefCell<updates::Updates>>,
 ) -> slint::Timer {
     let timer = slint::Timer::default();
@@ -1915,7 +1916,7 @@ enum SectorAction {
     Compare(PathBuf),
     Clear,
 }
-fn show_sectors(state: &mut Reclaim, ui: &AppWindow, action: SectorAction) {
+fn show_sectors(state: &mut AppState, ui: &AppWindow, action: SectorAction) {
     if ui.get_check_running() {
         return;
     }
@@ -1964,7 +1965,7 @@ fn show_sectors(state: &mut Reclaim, ui: &AppWindow, action: SectorAction) {
     };
     std::thread::Builder::new().spawn(work).ok();
 }
-fn register_drive_checks(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
+fn register_drive_checks(ui: &AppWindow, state: &Rc<RefCell<AppState>>) {
     {
         let state = Rc::clone(state);
         let weak = ui.as_weak();
@@ -2109,7 +2110,7 @@ fn register_drive_checks(ui: &AppWindow, state: &Rc<RefCell<Reclaim>>) {
             state.check_receiver = Some(receiver);
             let work = move || {
                 let result = source.and_then(|(mut reader, offset, len)| {
-                    let fs = reclaim::partition::filesystem(&mut reader, offset, len)?;
+                    let fs = phnv::partition::filesystem(&mut reader, offset, len)?;
                     Ok(drive_check::partition_detail(offset, len, fs))
                 });
                 sender.send(CheckResult::Partition(result)).ok();
@@ -2137,7 +2138,7 @@ fn main() {
         let args: Vec<std::ffi::OsString> = std::env::args_os().skip(1).collect();
         if args
             .first()
-            .is_some_and(|a| a == reclaim::updater::INSTALL_DEB_FLAG)
+            .is_some_and(|a| a == phnv::updater::INSTALL_DEB_FLAG)
         {
             if let Err(error) = update_runtime::run_privileged_deb_update(&args) {
                 // pkexec shows the helper's standard error to the user.
@@ -2159,7 +2160,7 @@ fn main() {
     }
     update_runtime::cleanup_staged_updates();
     if let Err(error) = run() {
-        diagnostics::report(&i18n::t("Could not open Reclaim"), &error.to_string());
+        diagnostics::report(&i18n::t("Could not open PHNV"), &error.to_string());
         std::process::exit(1);
     }
 }
@@ -2169,7 +2170,7 @@ mod layout_checks;
 #[cfg(test)]
 mod slint_ui_tests;
 
-impl Drop for Reclaim {
+impl Drop for AppState {
     fn drop(&mut self) {
         self.cancel.store(true, Ordering::Relaxed);
         self.export_job.cancel.store(true, Ordering::Relaxed);
@@ -2243,7 +2244,7 @@ mod refresh_tests {
 
     #[test]
     fn a_refresh_that_never_answers_stops_spinning() {
-        let mut app = Reclaim::default();
+        let mut app = AppState::default();
         let start = std::time::Instant::now();
         app.drives_loading = true;
         app.drives_loading_since = Some(start);

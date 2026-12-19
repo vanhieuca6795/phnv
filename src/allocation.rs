@@ -36,7 +36,7 @@ fn unsupported() -> io::Error {
 fn refs_unsupported() -> io::Error {
     io::Error::new(
         io::ErrorKind::Unsupported,
-        "This is a ReFS volume. Reclaim cannot read the ReFS free-space map yet, so this volume was not scanned.",
+        "This is a ReFS volume. PHNV cannot read the ReFS free-space map yet, so this volume was not scanned.",
     )
 }
 /// Bit order inside each byte of an allocation bitmap.

@@ -1,26 +1,26 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <component type="desktop-application">
-  <id>io.github.vanhieuca6795.reclaim</id>
+  <id>io.github.vanhieuca6795.phnv</id>
   <metadata_license>MIT</metadata_license>
   <project_license>MIT</project_license>
-  <name>Reclaim</name>
+  <name>PHNV</name>
   <summary>Recover files from raw disk images</summary>
   <developer id="io.github.vanhieuca6795">
     <name>Chickenzero</name>
   </developer>
   <description>
     <p>Scan raw disk images for recoverable photos, documents, archives, audio, and video. Review results, preview supported images, filter by file type, and save selected files to another location.</p>
-    <p>Reclaim opens the source read-only. Recoverability depends on what has been overwritten and on the source format; review recovered files before relying on them.</p>
+    <p>PHNV opens the source read-only. Recoverability depends on what has been overwritten and on the source format; review recovered files before relying on them.</p>
     <p>The Flatpak edition recovers files from disk images selected through the desktop file picker. Direct access to physical drives requires the native Linux package. Application updates are managed by Flatpak.</p>
   </description>
-  <launchable type="desktop-id">io.github.vanhieuca6795.reclaim.desktop</launchable>
-  <url type="homepage">https://github.com/vanhieuca6795/reclaim</url>
-  <url type="bugtracker">https://github.com/vanhieuca6795/reclaim/issues</url>
-  <url type="vcs-browser">https://github.com/vanhieuca6795/reclaim</url>
+  <launchable type="desktop-id">io.github.vanhieuca6795.phnv.desktop</launchable>
+  <url type="homepage">https://github.com/vanhieuca6795/phnv</url>
+  <url type="bugtracker">https://github.com/vanhieuca6795/phnv/issues</url>
+  <url type="vcs-browser">https://github.com/vanhieuca6795/phnv</url>
   <screenshots>
     <screenshot type="default">
       <caption>Review recoverable files and select what to save</caption>
-      <image>https://raw.githubusercontent.com/vanhieuca6795/reclaim/main/docs/screenshots/reclaim-results.png</image>
+      <image>https://raw.githubusercontent.com/vanhieuca6795/phnv/main/docs/screenshots/phnv-results.png</image>
     </screenshot>
   </screenshots>
   <content_rating type="oars-1.1"/>

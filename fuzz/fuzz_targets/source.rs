@@ -1,6 +1,6 @@
 #![no_main]
 use libfuzzer_sys::fuzz_target;
-use reclaim::SourceReader;
+use phnv::SourceReader;
 use std::io::{Cursor, Read, Seek, SeekFrom};
 
 fuzz_target!(|data: &[u8]| {

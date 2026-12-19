@@ -23,13 +23,15 @@ It is a focused source review, not a security certification.
 - Updates install only when a Minisign (Ed25519) signature made by the release
   key verifies over the downloaded bytes. The public key is compiled in from
   `packaging/update-signing.pub`; the signed trusted comment must read
-  `reclaim-update file:<asset> version:<version>`, so a signature cannot be
+  `reclaim-update file:<asset> version:<version>` (the existing update contract
+  string is kept so the current signing key and earlier releases stay compatible),
+  so a signature cannot be
   moved to another file or reused to re-publish an older build. Unsigned or
   mismatched releases are not offered. The release workflow refuses to publish
   without the `UPDATE_SIGNING_KEY` secret.
 - Downloaded installers live in private `pending-*` folders in the per-user
   cache. They are deleted after installing, on any failure, or (for installers
-  still running when Reclaim exits) on the next launch. Cleanup never follows
+  still running when PHNV exits) on the next launch. Cleanup never follows
   symbolic links and only removes `pending-*` folders.
 
 ## Verification
@@ -154,7 +156,7 @@ yanked-crate, unknown-source, and all other advisory checks remain blocking.
 Slint's winit backend also unconditionally depends on `webbrowser 1.2.7` for
 its platform `open_url` implementation. The cargo-deny ban now permits only
 `i-slint-backend-winit` as its immediate wrapper; other dependents remain
-banned. Reclaim does not invoke this URL helper, and the project audit still
+banned. PHNV does not invoke this URL helper, and the project audit still
 bans a direct `webbrowser` dependency. This exception does not authorize
 application code to launch browser helpers.
 
@@ -181,7 +183,7 @@ application code to launch browser helpers.
 - Release builds keep integer overflow checks on (`overflow-checks = true`), so
   a wrap that slips past checked arithmetic aborts instead of producing a wrong
   length.
-- Windows: Reclaim loads DLLs only from System32 and its own folder
+- Windows: PHNV loads DLLs only from System32 and its own folder
   (`SetDefaultDllDirectories`), so a DLL planted in the current folder or on
   `PATH` is ignored. MSVC builds enable Control Flow Guard.
 - CI: every checkout uses `persist-credentials: false`, and the release build

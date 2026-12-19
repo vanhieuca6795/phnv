@@ -252,17 +252,17 @@ pub fn generate(output: &Path) -> Result {
     seven.extend(start);
     seven.extend(header);
     put("empty.7z", &seven)?;
-    let payload = b"Reclaim format recovery fixture\n";
+    let payload = b"PHNV format recovery fixture\n";
     put("sample.tar", &tar("payload.txt", payload))?;
     put("sample.gz", &gzip(payload)?)?;
-    let control=b"Package: reclaim-fixture\nVersion: 1.0\nArchitecture: all\nMaintainer: Reclaim contributors\nDescription: Project-owned recovery fixture\n";
+    let control=b"Package: phnv-fixture\nVersion: 1.0\nArchitecture: all\nMaintainer: PHNV contributors\nDescription: Project-owned recovery fixture\n";
     let mut deb = b"!<arch>\n".to_vec();
     for (name, data) in [
         ("debian-binary", b"2.0\n".to_vec()),
         ("control.tar.gz", gzip(&tar("control", control))?),
         (
             "data.tar.gz",
-            gzip(&tar("usr/share/reclaim-fixture.txt", payload))?,
+            gzip(&tar("usr/share/phnv-fixture.txt", payload))?,
         ),
     ] {
         deb.extend(ar_member(name, &data));

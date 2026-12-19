@@ -1,10 +1,10 @@
 [Desktop Entry]
 Type=Application
-Name=Reclaim
+Name=PHNV
 Comment=Find and recover files from drives and disk images
-Exec=reclaim
-Icon=io.github.vanhieuca6795.reclaim
+Exec=phnv
+Icon=io.github.vanhieuca6795.phnv
 Terminal=false
 Categories=System;Filesystem;
 Keywords=recovery;disk;files;
-StartupWMClass=io.github.vanhieuca6795.reclaim
+StartupWMClass=io.github.vanhieuca6795.phnv

@@ -16,23 +16,23 @@ fn source_file() -> (tempfile::TempPath, std::fs::File) {
 
 #[cfg(target_os = "linux")]
 #[test]
-#[ignore = "requires RECLAIM_TEST_DEVICE and RECLAIM_TEST_DESTINATION on that USB volume"]
+#[ignore = "requires PHNV_TEST_DEVICE and PHNV_TEST_DESTINATION on that USB volume"]
 fn live_usb_export_to_source_drive_is_blocked_before_any_write() {
-    let source = PathBuf::from(std::env::var_os("RECLAIM_TEST_DEVICE").unwrap());
-    let directory = PathBuf::from(std::env::var_os("RECLAIM_TEST_DESTINATION").unwrap());
+    let source = PathBuf::from(std::env::var_os("PHNV_TEST_DEVICE").unwrap());
+    let directory = PathBuf::from(std::env::var_os("PHNV_TEST_DESTINATION").unwrap());
     assert_eq!(
         drives::destination(&source, &directory),
         drives::Destination::SameDrive
     );
     let before = std::fs::read_dir(&directory).unwrap().count();
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.scanned_source = Some(source);
     app.results = vec![Found {
         offset: 0,
         size: 4,
         kind: "txt",
         selected: true,
-        validation: reclaim::Validation::Unverified,
+        validation: phnv::Validation::Unverified,
         original_name: Some("must-not-be-written.txt".into()),
         resident_data: Some(Arc::from(&b"data"[..])),
         ntfs: None,
@@ -59,7 +59,7 @@ fn recovery_exports_only_selected_files_matching_current_filters() {
         let directory = directory_temp.path().join("filter-export");
         std::fs::create_dir_all(&directory).unwrap();
         let source = PathBuf::from(concat!(env!("CARGO_MANIFEST_DIR"), "/Cargo.toml"));
-        let mut app = Reclaim::default();
+        let mut app = AppState::default();
         app.scanned_source = Some(source.clone());
         app.source_handle = Some(Arc::new(std::fs::File::open(source).unwrap()));
         app.category = category;
@@ -76,7 +76,7 @@ fn recovery_exports_only_selected_files_matching_current_filters() {
             size: 4,
             kind,
             selected,
-            validation: reclaim::Validation::MetadataChecked,
+            validation: phnv::Validation::MetadataChecked,
             original_name: Some(name.into()),
             resident_data: Some(Arc::from(&b"data"[..])),
             ntfs: None,
@@ -111,7 +111,7 @@ fn recovery_exports_only_selected_files_matching_current_filters() {
 
 #[test]
 fn stopping_scan_preserves_selected_partial_results() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     app.cancel.store(true, Ordering::Relaxed);
     let (tx, rx) = mpsc::sync_channel(4);
@@ -121,7 +121,7 @@ fn stopping_scan_preserves_selected_partial_results() {
         size: 4,
         kind: "png",
         selected: true,
-        validation: reclaim::Validation::MetadataChecked,
+        validation: phnv::Validation::MetadataChecked,
         original_name: Some("photo.png".into()),
         resident_data: Some(Arc::from(&b"data"[..])),
         ntfs: None,
@@ -157,7 +157,7 @@ fn automatic_drive_updates_preserve_selection_and_scan_results() {
         parent: None,
         system: false,
     };
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.drives = vec![drive("usb1")];
     app.source = Some("/dev/usb1".into());
     app.scanned_source = app.source.clone();
@@ -191,7 +191,7 @@ fn automatic_drive_updates_preserve_selection_and_scan_results() {
 
 #[test]
 fn scan_feedback_tracks_checks_and_preserves_the_stop_request() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     let (tx, rx) = mpsc::sync_channel(8);
     app.receiver = Some(rx);
@@ -232,7 +232,7 @@ fn scan_feedback_tracks_checks_and_preserves_the_stop_request() {
 
 #[test]
 fn unused_space_progress_does_not_jump_to_the_physical_disk_offset() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     let (tx, rx) = mpsc::sync_channel(8);
     app.receiver = Some(rx);
@@ -268,7 +268,7 @@ fn unused_space_progress_does_not_jump_to_the_physical_disk_offset() {
 fn scan_total_stays_unknown_until_unused_space_is_mapped() {
     let source = tempfile::NamedTempFile::new().unwrap();
     source.as_file().set_len(8192).unwrap();
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.source = Some(source.path().to_owned());
     app.start();
     assert_eq!(app.source_size, Some(8192));
@@ -281,7 +281,7 @@ fn scan_total_stays_unknown_until_unused_space_is_mapped() {
 fn recovery_reads_offsets_beyond_the_unused_byte_total() {
     let (_path, source) = source_file();
     let directory = tempfile::tempdir().unwrap();
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.scanned_source = Some("test-volume".into());
     app.source_handle = Some(Arc::new(source));
     app.source_size = Some(4100);
@@ -291,7 +291,7 @@ fn recovery_reads_offsets_beyond_the_unused_byte_total() {
         size: 4,
         kind: "txt",
         selected: true,
-        validation: reclaim::Validation::Unverified,
+        validation: phnv::Validation::Unverified,
         original_name: Some("recovered.txt".into()),
         resident_data: None,
         ntfs: None,
@@ -317,7 +317,7 @@ fn recovery_reads_offsets_beyond_the_unused_byte_total() {
 
 #[test]
 fn disconnected_workers_stop_busy_state_without_overwriting_completed_results() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     let (tx, rx) = mpsc::sync_channel(1);
     app.receiver = Some(rx);
@@ -331,7 +331,7 @@ fn disconnected_workers_stop_busy_state_without_overwriting_completed_results() 
     assert_eq!(app.status, status);
 
     // A lost recovery worker reports beside Recover and leaves a scan alone.
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     let (_scan, rx) = mpsc::sync_channel(1);
     app.receiver = Some(rx);
@@ -351,7 +351,7 @@ fn disconnected_workers_stop_busy_state_without_overwriting_completed_results() 
 
 #[test]
 fn skipped_ranges_are_merged_and_completion_reports_incomplete_coverage() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     let (tx, rx) = mpsc::channel();
     app.receiver = Some(rx);
@@ -376,7 +376,7 @@ fn skipped_ranges_are_merged_and_completion_reports_incomplete_coverage() {
 
 #[test]
 fn stop_pressed_after_the_scan_finished_keeps_the_completed_result() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     let (tx, rx) = mpsc::channel();
     app.receiver = Some(rx);
@@ -402,7 +402,7 @@ fn stop_pressed_after_the_scan_finished_keeps_the_completed_result() {
 #[test]
 fn source_access_failure_offers_elevation_only_when_requested_by_the_worker() {
     for denied in [false, true] {
-        let mut app = Reclaim::default();
+        let mut app = AppState::default();
         app.busy = true;
         let (tx, rx) = mpsc::channel();
         app.receiver = Some(rx);
@@ -424,7 +424,7 @@ fn source_access_failure_offers_elevation_only_when_requested_by_the_worker() {
 }
 
 /// A source with a file at 4096, held open the way a running scan holds it.
-fn scanned_source(app: &mut Reclaim) -> (tempfile::TempPath, Arc<std::fs::File>) {
+fn scanned_source(app: &mut AppState) -> (tempfile::TempPath, Arc<std::fs::File>) {
     let (path, source) = source_file();
     let handle = Arc::new(source);
     app.scanned_source = Some("test-volume".into());
@@ -435,7 +435,7 @@ fn scanned_source(app: &mut Reclaim) -> (tempfile::TempPath, Arc<std::fs::File>)
         size: 4,
         kind: "txt",
         selected: true,
-        validation: reclaim::Validation::Unverified,
+        validation: phnv::Validation::Unverified,
         original_name: Some("recovered.txt".into()),
         resident_data: None,
         ntfs: None,
@@ -444,7 +444,7 @@ fn scanned_source(app: &mut Reclaim) -> (tempfile::TempPath, Arc<std::fs::File>)
     (path, handle)
 }
 
-fn finish_recovery(app: &mut Reclaim) {
+fn finish_recovery(app: &mut AppState) {
     let deadline = std::time::Instant::now() + Duration::from_secs(5);
     while app.export_job.active && std::time::Instant::now() < deadline {
         app.poll();
@@ -461,7 +461,7 @@ fn finish_recovery(app: &mut Reclaim) {
 #[test]
 fn recovery_while_scanning_keeps_the_scan_running_and_its_cursor_in_place() {
     use std::io::{Seek, SeekFrom};
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     let (_path, handle) = scanned_source(&mut app);
     // The scan is mid-way: it owns the receiver, the stop flag and a cursor.
     app.busy = true;
@@ -493,13 +493,13 @@ fn recovery_while_scanning_keeps_the_scan_running_and_its_cursor_in_place() {
 
 #[test]
 fn stopping_recovery_and_stopping_the_scan_are_independent() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     app.export_job.active = true;
     app.stop_recovery();
     assert!(app.export_job.cancel.load(Ordering::Relaxed));
     assert!(!app.cancel.load(Ordering::Relaxed));
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     app.busy = true;
     app.export_job.active = true;
     app.stop_operation();
@@ -509,7 +509,7 @@ fn stopping_recovery_and_stopping_the_scan_are_independent() {
 
 #[test]
 fn a_second_recovery_cannot_start_while_one_runs() {
-    let mut app = Reclaim::default();
+    let mut app = AppState::default();
     let _source = scanned_source(&mut app);
     app.export_job.active = true;
     let directory = tempfile::tempdir().unwrap();
@@ -552,14 +552,14 @@ fn stop_recovery_interrupts_a_large_file_and_leaves_nothing_behind() {
         size: size as u64,
         kind: "bin",
         selected: true,
-        validation: reclaim::Validation::Unverified,
+        validation: phnv::Validation::Unverified,
         original_name: Some("large.bin".into()),
         resident_data: None,
         ntfs: None,
         extents: None,
     };
     let directory = tempfile::tempdir().unwrap();
-    reclaim::recover_unique(&mut input, directory.path(), &file, 1).unwrap_err();
+    phnv::recover_unique(&mut input, directory.path(), &file, 1).unwrap_err();
     assert!(stop.load(Ordering::Relaxed));
     // Neither the file nor its private temporary file is left in the folder.
     assert_eq!(std::fs::read_dir(directory.path()).unwrap().count(), 0);

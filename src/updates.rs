@@ -4,7 +4,7 @@
     not(test),
     deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)
 )]
-use reclaim::updater::{self, Release};
+use phnv::updater::{self, Release};
 use std::{
     fmt::Write as _,
     io::{Read, Write},
@@ -43,7 +43,7 @@ impl Updates {
             .ok()
             .map(|folder| folder.join("dismissed-version"));
         let mut updates = Self::with_dismissal_path(dismissal_path);
-        updates.load_preference(reclaim::i18n::config_path("automatic-update-checks.json"));
+        updates.load_preference(phnv::i18n::config_path("automatic-update-checks.json"));
         updates
     }
     fn with_dismissal_path(dismissal_path: Option<PathBuf>) -> Self {
@@ -134,7 +134,7 @@ impl Updates {
     }
     pub fn title(&self) -> String {
         self.release.as_ref().map_or_default(|release| {
-            reclaim::i18n::message("Version {0} is available.", &[&release.version.to_string()])
+            phnv::i18n::message("Version {0} is available.", &[&release.version.to_string()])
         })
     }
     pub fn busy(&self) -> bool {
@@ -265,7 +265,7 @@ impl Updates {
                         Err(e) => {
                             if self.manual_check {
                                 self.status =
-                                    reclaim::i18n::explain("Could not check for updates: {0}", e);
+                                    phnv::i18n::explain("Could not check for updates: {0}", e);
                             } else {
                                 log::debug!("Background update check failed: {e}");
                             }
@@ -299,7 +299,7 @@ impl Updates {
                         Ok(None) => {
                             self.restart = crate::update_runtime::supported();
                             self.status =
-                                "Update finished. Close and reopen Reclaim if needed.".into();
+                                "Update finished. Close and reopen PHNV if needed.".into();
                             self.release = None;
                         }
                         Err(e) => {
@@ -312,7 +312,7 @@ impl Updates {
                                 self.downloaded = None;
                             }
                             self.status =
-                                reclaim::i18n::explain("The update could not be installed: {0}", e);
+                                phnv::i18n::explain("The update could not be installed: {0}", e);
                         }
                     }
                 }
@@ -334,7 +334,7 @@ pub struct NoteBlock {
 fn last_checked(now: &jiff::Zoned) -> String {
     format!(
         "Last checked: {}",
-        reclaim::i18n::ltr(&now.strftime("%Y-%m-%d %H:%M").to_string())
+        phnv::i18n::ltr(&now.strftime("%Y-%m-%d %H:%M").to_string())
     )
 }
 
@@ -432,7 +432,7 @@ fn format_notes(notes: &str) -> Vec<NoteBlock> {
 mod tests {
     #[test]
     fn up_to_date_checks_report_when_they_ran() {
-        use reclaim::i18n::Language;
+        use phnv::i18n::Language;
         let now: jiff::Zoned = "2026-11-21T14:05:09[UTC]".parse().unwrap();
         let status = last_checked(&now);
         assert!(status.contains("2026-11-21 14:05"));
@@ -442,8 +442,8 @@ mod tests {
             Language::Arabic,
             Language::German,
         ] {
-            reclaim::i18n::with_language(language, || {
-                let shown = reclaim::i18n::t(&status);
+            phnv::i18n::with_language(language, || {
+                let shown = phnv::i18n::t(&status);
                 assert!(shown.contains("2026-11-21 14:05"), "{language:?}: {shown}");
                 if language != Language::English {
                     assert_ne!(shown, status, "{language:?} is untranslated");
@@ -557,7 +557,7 @@ mod tests {
     fn opening_the_installer_is_not_reported_as_a_finished_update() {
         let mut updates = Updates::default();
         checked(&mut updates, Ok(Some(release("2.0.0"))));
-        updates.downloaded = Some(PathBuf::from("reclaim-2.0.0.pkg"));
+        updates.downloaded = Some(PathBuf::from("phnv-2.0.0.pkg"));
         updates.opening_installer = true;
         updates.installing = true;
         let (tx, rx) = mpsc::channel();

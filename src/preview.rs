@@ -4,7 +4,7 @@
     deny(clippy::indexing_slicing, clippy::arithmetic_side_effects)
 )]
 use anyhow::{Context, bail};
-use reclaim::Found;
+use phnv::Found;
 use std::io::{Read, Seek, SeekFrom};
 use std::sync::Arc;
 
@@ -141,10 +141,10 @@ pub fn load(
         std::borrow::Cow::Borrowed(bytes.as_ref())
     } else {
         let file = handle.context("The source is no longer available.")?;
-        let mut input = reclaim::SourceReader::new(Input::new(file)?, alignment, None)?;
+        let mut input = phnv::SourceReader::new(Input::new(file)?, alignment, None)?;
         // audit-allow(DOS-ALLOC): previews are refused above 32 MiB at the top of this function.
         let mut bytes = vec![0; usize::try_from(found.size)?];
-        reclaim::FoundReader::new(&mut input, found)
+        phnv::FoundReader::new(&mut input, found)
             .and_then(|mut reader| reader.read_exact(&mut bytes))?;
         std::borrow::Cow::Owned(bytes)
     };
@@ -178,7 +178,7 @@ mod tests {
             size: bytes.len() as u64,
             kind: "png",
             selected: false,
-            validation: reclaim::Validation::Unverified,
+            validation: phnv::Validation::Unverified,
             original_name: None,
             resident_data: Some(Arc::from(bytes)),
             ntfs: None,

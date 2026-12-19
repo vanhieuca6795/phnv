@@ -1,6 +1,6 @@
-# Contributing to Reclaim
+# Contributing to PHNV
 
-Thanks for helping improve Reclaim. Before changing code, read
+Thanks for helping improve PHNV. Before changing code, read
 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) and
 [docs/TESTING.md](docs/TESTING.md). The project keeps strict safety and
 testing rules on purpose, especially for code that reads untrusted disk data.

@@ -32,7 +32,7 @@ const MAX_FORK: u64 = 2 * MAX_MAP as u64;
 fn overflow_extents() -> io::Error {
     io::Error::new(
         io::ErrorKind::Unsupported,
-        "This HFS+ volume's free-space map is too fragmented for Reclaim to read yet, so it was not scanned.",
+        "This HFS+ volume's free-space map is too fragmented for PHNV to read yet, so it was not scanned.",
     )
 }
 
