@@ -9,9 +9,6 @@ use phnv::i18n;
 use slint::ComponentHandle;
 const WINDOW_TITLE: &str = "PHNV - File Recovery";
 const BRAND: &str = "PHNV";
-const SUPPORTED_FORMATS: &str = "Photos, documents, archives, audio, video, applications, and small NTFS resident files. Unused-space scanning on {0} volumes.";
-/// Filesystem names are the same in every language and always read left to right.
-const FILESYSTEMS: &[&str] = &["FAT", "exFAT", "NTFS", "ext2/3/4", "HFS+"];
 const RECOVERY_STEPS: &str = "1. Stop using the drive you lost files from. Don't save, download or install anything to it.\n\n2. Choose that drive or a raw disk image, then scan its unused space. Stop any time and keep partial results.\n\n3. Inspect and select files, then save them to a different physical drive.";
 
 /// One table drives both the Slint setters and the catalog-coverage test, so a
@@ -19,7 +16,7 @@ const RECOVERY_STEPS: &str = "1. Stop using the drive you lost files from. Don't
 macro_rules! ui_strings {
     ($($setter:ident => $text:literal,)*) => {
         #[cfg(test)]
-        pub const UI_MESSAGES: &[&str] = &[WINDOW_TITLE, BRAND, RECOVERY_STEPS, SUPPORTED_FORMATS, $($text),*];
+        pub const UI_MESSAGES: &[&str] = &[WINDOW_TITLE, BRAND, RECOVERY_STEPS, $($text),*];
         fn apply_labels(strings: &Strings<'_>) {
             $(strings.$setter(i18n::t($text).into());)*
         }
@@ -75,7 +72,6 @@ ui_strings! {
     set_guide_help_detail => "Read the full guide and troubleshooting steps on GitHub, or report a problem if something does not work.",
     set_open_full_guide => "Open the full guide",
     set_read_only_by_design => "Read-only by design",
-    set_scanning_only_reads => "Scanning only reads the drive.",
     set_choose_a_drive_or_disk => "Choose a drive or disk image to search for deleted files.",
     set_inspect_candidates_choose_your_files => "Inspect candidates, choose your files, and recover them safely.",
     set_appearance_updates_and_a_little => "Appearance, updates, and a little guidance.",
@@ -125,8 +121,6 @@ ui_strings! {
     set_general => "General",
     set_about => "About",
     set_version => "Version",
-    set_recover_in_three_steps => "Recover in three steps",
-    set_supported_formats => "Supported formats",
     set_check_for_updates => "Check for updates",
     set_restart_as_administrator => "Restart as administrator",
     set_whats_new => "What’s new",
@@ -194,28 +188,11 @@ pub fn apply(ui: &AppWindow) {
         }))
         .collect();
     ui.set_language_flags(slint::ModelRc::new(slint::VecModel::from(language_flags)));
-    strings.set_photos_documents_archives_audio_video(
-        // Not `message`: it would merge the separately isolated names back into one run.
-        i18n::t(SUPPORTED_FORMATS)
-            .replace("{0}", &filesystem_list())
-            .into(),
-    );
     strings.set_recovery_step_list(slint::ModelRc::new(slint::VecModel::from(recovery_steps())));
     strings.set_window_title(
         window_title(i18n::t(WINDOW_TITLE), i18n::is_rtl(), draws_own_title_bar()).into(),
     );
     ui.set_version(env!("CARGO_PKG_VERSION").into());
-}
-
-/// Each filesystem name is its own left-to-right run, so the slashes of ext2/3/4 and
-/// the plus of HFS+ stay put inside right-to-left text, while the commas between
-/// names follow the sentence and the line can still wrap between them.
-fn filesystem_list() -> String {
-    FILESYSTEMS
-        .iter()
-        .map(|name| i18n::ltr(name))
-        .collect::<Vec<_>>()
-        .join(", ")
 }
 
 /// The catalog keeps the steps as one numbered paragraph; the interface draws its own

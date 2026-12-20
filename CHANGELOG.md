@@ -8,6 +8,12 @@ follow [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Simplified the interface to flat surfaces: removed the starfield and glow
+  backdrop, translucent glass cards, gradients, drop shadows, decorative
+  backdrop assets and the sidebar read-only card (replaced by a single note),
+  condensed Settings by dropping the duplicated three-step guide and format
+  list, and changed file-type chips to outlined toggles so only the primary
+  action is filled. Screenshots and the demo GIF were re-rendered.
 - Increased interface font sizes for comfortable reading and switched main
   interface text to the bundled DejaVu Sans regular and bold faces for clearer
   Vietnamese diacritics and smoother prose. Device names, offsets, raw bytes and

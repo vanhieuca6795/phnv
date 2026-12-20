@@ -60,7 +60,6 @@ export global Strings {
     in-out property <string> guide-help-detail: "Read the full guide and troubleshooting steps on GitHub, or report a problem if something does not work.";
     in-out property <string> open-full-guide: "Open the full guide";
     in-out property <string> read-only-by-design: "Read-only by design";
-    in-out property <string> scanning-only-reads: "Scanning only reads the drive.";
     in-out property <string> choose-a-drive-or-disk: "Choose a drive or disk image to search for deleted files.";
     in-out property <string> inspect-candidates-choose-your-files: "Inspect candidates, choose your files, and recover them safely.";
     in-out property <string> appearance-updates-and-a-little: "Appearance, updates, and a little guidance.";
@@ -110,10 +109,7 @@ export global Strings {
     in-out property <string> general: "General";
     in-out property <string> about: "About";
     in-out property <string> version: "Version";
-    in-out property <string> recover-in-three-steps: "Recover in three steps";
     in-out property <[string]> recovery-step-list;
-    in-out property <string> supported-formats: "Supported formats";
-    in-out property <string> photos-documents-archives-audio-video;
     in-out property <string> check-for-updates: "Check for updates";
     in-out property <string> restart-as-administrator: "Restart as administrator";
     in-out property <string> updates: "Updates";
@@ -163,46 +159,35 @@ export global Locale { in-out property <bool> rtl; }
 // Set from the desktop's reduce-motion setting: spinners and sliding bars hold still.
 export global Motion { in-out property <bool> reduce; }
 
-// Design tokens adapted from the StellarHub orbital design system:
-// deep-space "Orbital" glass in dark mode and warm "Star chart" paper in light mode,
-// with coral for the primary action and ice blue for focus and live data.
+// Flat interface tokens: one neutral ground and card in each theme,
+// coral for the primary action, ice blue for focus and live data.
 export global Palette {
     // 1 is light, 2 is dark.
     in-out property <int> theme: 1;
     changed theme => { NativePalette.color-scheme = self.theme == 2 ? ColorScheme.dark : ColorScheme.light; }
     out property <bool> dark: theme == 2;
-    // Grounds and observatory glass. Text tokens keep at least 4.5:1 on the
-    // effective surfaces; white or on-accent text keeps 4.5:1 on primary states.
-    out property <color> bg: dark ? #060A14 : #F3F0E8;
-    out property <color> bg-start: dark ? #060A14 : #F3F0E8;
-    out property <color> bg-end: dark ? #0B1222 : #F6F1EA;
-    out property <color> glow-a: dark ? #FF7A6626 : #BE3F2F0d;
-    out property <color> glow-b: dark ? #9ED6FF1f : #0E71A70d;
-    out property <color> glow-c: dark ? #9ED6FF0d : #00000000;
-    out property <color> sidebar: dark ? #060A14 : #F3F0E8;
-    out property <color> surface: dark ? #0B1222d4 : #ffffffe6;
-    out property <color> surface-strong: dark ? #0B1222f5 : #fffffff7;
-    out property <color> surface-sheen: dark ? #16243acc : #fffffff7;
-    out property <color> subtle: dark ? #9EBEF00c : #26304e0b;
-    out property <color> hover: dark ? #9EBEF016 : #26304e14;
-    out property <color> selected: dark ? #FF7A6620 : #BE3F2F1c;
+    // Plain grounds and cards. Text tokens keep at least 4.5:1 on the
+    // surfaces; white or on-accent text keeps 4.5:1 on primary states.
+    out property <color> bg: dark ? #101216 : #F6F4EF;
+    out property <color> sidebar: dark ? #101216 : #F6F4EF;
+    out property <color> surface: dark ? #171A20 : #FFFFFF;
+    out property <color> surface-strong: dark ? #1C2027 : #FFFFFF;
+    out property <color> subtle: dark ? #1E2229 : #EFECE5;
+    out property <color> hover: dark ? #252A33 : #EAE6DD;
+    out property <color> selected: dark ? #3A2326 : #F6E3DF;
     // Soft coral behind the current selection and row icons.
-    out property <color> tint: dark ? #FF7A6614 : #BE3F2F12;
-    out property <color> line: dark ? #AAC8F51b : #26304e21;
-    out property <color> glass-edge: dark ? #AAC8F52b : #26304e24;
-    out property <color> glass-highlight: dark ? #D6E8FF14 : #ffffffF5;
-    out property <color> shadow: dark ? #0000009c : #2224342e;
-    out property <color> ink: dark ? #E9EEF7 : #141A2A;
-    out property <color> muted: dark ? #97A3BA : #454C5E;
+    out property <color> tint: dark ? #2A1D1F : #F8E9E5;
+    out property <color> line: dark ? #2B3038 : #DED9CE;
+    out property <color> ink: dark ? #ECEEF3 : #1A1A1E;
+    out property <color> muted: dark ? #9AA0AC : #5F5F66;
     // Supporting text that must stay readable, between ink and muted.
-    out property <color> secondary: dark ? #c5cfe0 : #333b4a;
+    out property <color> secondary: dark ? #C7CBD3 : #3A3A41;
     out property <color> accent: dark ? #FF7A66 : #BE3F2F;
     out property <color> primary: dark ? #FF7A66 : #BE3F2F;
     out property <color> primary-hover: dark ? #ff8f7d : #a93628;
     out property <color> primary-pressed: dark ? #e96a57 : #8f2d22;
     out property <color> on-accent: dark ? #1C0A06 : #ffffff;
     out property <color> ice: dark ? #9ED6FF : #0E71A7;
-    out property <color> ice-soft: dark ? #9ED6FF1f : #0E71A71c;
     out property <color> danger: dark ? #FF6B7A : #BE2D3A;
     // Soft red behind a warning icon, distinct from the coral brand tint.
     out property <color> danger-tint: dark ? #FF6B7A1f : #BE2D3A14;
@@ -392,10 +377,8 @@ component Body inherits Label { color: Palette.muted; font-size: 13px; wrap: wor
 component Divider inherits Rectangle { height: 1px; background: Palette.line; vertical-stretch: 0; }
 component Card inherits Rectangle {
     clip: true;
-    background: @linear-gradient(180deg, Palette.surface-sheen 0%, Palette.surface 36%);
-    border-radius: 12px; border-width: 1px; border-color: Palette.glass-edge;
-    drop-shadow-blur: 18px; drop-shadow-offset-y: 6px; drop-shadow-color: Palette.shadow;
-    Rectangle { x: 1px; y: 0px; width: parent.width - 2px; height: 1px; background: Palette.glass-highlight; }
+    background: Palette.surface;
+    border-radius: 10px; border-width: 1px; border-color: Palette.line;
 }
 component CheckHeading inherits Label {
     color: Palette.ink; font-size: 14px; font-weight: 700; wrap: word-wrap; min-width: 0px;
@@ -582,13 +565,13 @@ component MediaChip inherits Rectangle {
     accessible-role: checkbox; accessible-label: root.label; accessible-enabled: root.enabled;
     accessible-checkable: true; accessible-checked: root.checked;
     accessible-action-default => { if root.enabled { root.toggled(); } }
-    background: root.checked ? Palette.primary : touch.has-hover && root.enabled ? Palette.line : Palette.surface;
+    background: root.checked ? Palette.selected : touch.has-hover && root.enabled ? Palette.hover : Palette.surface;
     border-width: focus.ring ? 2px : 1px;
-    border-color: focus.ring ? Palette.ice : root.checked ? Palette.primary : Palette.line;
+    border-color: focus.ring ? Palette.ice : root.checked ? Palette.accent : Palette.line;
     opacity: root.enabled ? 1 : 0.6;
     animate background { duration: 120ms; }
     Row { padding-left: 8px; padding-right: 8px;
-        caption := Label { text: root.label; color: root.checked ? Palette.on-accent : Palette.ink; font-size: 12px; }
+        caption := Label { text: root.label; color: Palette.ink; font-size: 12px; font-weight: root.checked ? 600 : 400; }
     }
     focus := KeyFocus { enabled: root.enabled;
         key-pressed(event) => {
@@ -765,7 +748,7 @@ component Choice inherits Rectangle {
         close-policy: close-on-click-outside;
         forward-focus: popup-focus;
         popup-focus := FocusScope { key-pressed(event) => { root.key-handler(event) }
-        Rectangle { background: Palette.surface-strong; border-width: 1px; border-color: Palette.glass-edge; border-radius: Metrics.radius; drop-shadow-blur: 16px; drop-shadow-offset-y: 4px; drop-shadow-color: Palette.shadow;
+        Rectangle { background: Palette.surface-strong; border-width: 1px; border-color: Palette.line; border-radius: 10px;
             NativeListView { x: 5px; y: 5px; width: parent.width - 10px; height: parent.height - 10px;
                 // Opens scrolled so the current choice is in view, centred when it can be.
                 content-y: -clamp(root.current-index * 30px - (self.visible-height - 30px) / 2, 0px, max(0px, root.model.length * 30px - self.visible-height));
@@ -1027,17 +1010,9 @@ component TitleBar inherits Rectangle {
     }
 }
 
-// Observatory backdrop: deep-space stars and coral/ice atmo in dark mode,
-// a warm star-chart grid with a soft daylight wash in light mode.
-component GlassBackdrop inherits Rectangle {
-    clip: true;
-    background: @linear-gradient(135deg, Palette.bg-start 0%, Palette.bg-end 100%);
-    Image { x: -root.width * 0.02; y: -root.height * 0.02; width: root.width * 1.04; height: root.height * 1.04; source: @image-url("../assets/backdrops/starfield.png"); visible: Palette.dark; image-fit: cover; }
-    Image { x: -root.width * 0.02; y: -root.height * 0.02; width: root.width * 1.04; height: root.height * 1.04; source: @image-url("../assets/backdrops/star-grid.png"); visible: !Palette.dark; image-fit: cover; }
-    Rectangle { x: -root.width * 0.18; y: root.height * 0.45; width: root.width * 0.64; height: self.width; border-radius: self.width / 2; background: Palette.glow-a; }
-    Rectangle { x: root.width * 0.55; y: -root.height * 0.35; width: root.width * 0.62; height: self.width; border-radius: self.width / 2; background: Palette.glow-b; }
-    Rectangle { x: root.width * 0.25; y: root.height * 0.78; width: root.width * 0.45; height: self.width; border-radius: self.width / 2; background: Palette.glow-c; }
-    Rectangle { x: 0px; y: 0px; width: root.width; height: 1px; background: Palette.glass-highlight; }
+// Plain ground behind every page.
+component Backdrop inherits Rectangle {
+    background: Palette.bg;
 }
 
 export component AppWindow inherits Window {
@@ -1177,10 +1152,11 @@ export component AppWindow inherits Window {
     in property <string> destination-path;
     callback choose-another-destination(); callback save-here-anyway(); callback cancel-destination();
     callback recover(); callback toggle-file(int); callback inspect(int); callback select-all(bool); callback filter(); callback check-update();
-    GlassBackdrop { width: root.width; height: root.height; }
+    Backdrop { width: root.width; height: root.height; }
     Row { cross-axis-alignment: stretch;
         // ── Sidebar ─────────────────────────────────────────────
-        Rectangle { width: 212px; background: Palette.sidebar; drop-shadow-blur: 22px; drop-shadow-offset-x: 4px; drop-shadow-color: Palette.shadow;
+        Rectangle { width: 212px; background: Palette.sidebar;
+            Rectangle { x: Locale.rtl ? 0px : parent.width - 1px; width: 1px; height: parent.height; background: Palette.line; }
             VerticalLayout { padding: 10px; spacing: 3px;
                 // Brand: icon and name kept together at the inline start; drags the window.
                 Rectangle { height: 32px;
@@ -1196,14 +1172,9 @@ export component AppWindow inherits Window {
                 NavItem { text: Strings.user-guide; icon: @image-url("icons/guide.svg"); current: root.page == 3; clicked => { root.page = 3; } }
                 NavItem { text: Strings.settings-help; icon: @image-url("icons/settings.svg"); current: root.page == 2; clicked => { root.page = 2; } }
                 Rectangle { vertical-stretch: 1; min-height: 24px; }
-                Rectangle { border-radius: 10px; background: Palette.subtle; border-width: 1px; border-color: Palette.glass-edge; vertical-stretch: 0;
-                    VerticalLayout { padding: 8px; spacing: 5px;
-                        Row { spacing: 6px;
-                            Image { source: @image-url("icons/shield.svg"); width: 14px; height: 14px; colorize: Palette.accent; }
-                            Label { text: Strings.read-only-by-design; color: Palette.ink; font-size: 12px; font-weight: 600; min-width: 0px; horizontal-stretch: 1; wrap: word-wrap; }
-                        }
-                        Label { text: Strings.scanning-only-reads; color: Palette.secondary; wrap: word-wrap; font-size: 12px; }
-                    }
+                Row { spacing: 6px; padding-left: 8px; padding-right: 8px;
+                    Image { source: @image-url("icons/shield.svg"); width: 14px; height: 14px; colorize: Palette.muted; }
+                    Label { text: Strings.read-only-by-design; color: Palette.muted; font-size: 12px; min-width: 0px; horizontal-stretch: 1; wrap: word-wrap; }
                 }
                 Rectangle { height: 12px; }
                 // Footer: product and version, aligned with the card's text.
@@ -1238,12 +1209,10 @@ export component AppWindow inherits Window {
             if root.page == 0 : VerticalLayout { vertical-stretch: 1; spacing: 8px;
                 // The step that decides whether recovery works, shown where the drive is chosen.
                 // A box layout (not Row's flexbox) so the wrapped text is measured at its final width.
-                if !root.check-panel-visible : Rectangle { vertical-stretch: 0; border-radius: 10px; background: Palette.tint;
-                    HorizontalLayout { padding: 7px; padding-left: 8px; padding-right: 8px; spacing: 7px;
-                        if !Locale.rtl : VerticalLayout { alignment: start; padding-top: 1px; Image { source: @image-url("icons/warning.svg"); width: 16px; height: 16px; colorize: Palette.accent; } }
-                        stop-using-tip := Label { text: Strings.recovery-step-list.length > 0 ? Strings.recovery-step-list[0] : ""; color: Palette.ink; font-size: 13px; font-weight: 500; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
-                        if Locale.rtl : VerticalLayout { alignment: start; padding-top: 1px; Image { source: @image-url("icons/warning.svg"); width: 16px; height: 16px; colorize: Palette.accent; } }
-                    }
+                if !root.check-panel-visible : HorizontalLayout { vertical-stretch: 0; padding-left: 3px; padding-right: 3px; spacing: 7px;
+                    if !Locale.rtl : VerticalLayout { alignment: start; padding-top: 1px; Image { source: @image-url("icons/warning.svg"); width: 16px; height: 16px; colorize: Palette.accent; } }
+                    stop-using-tip := Label { text: Strings.recovery-step-list.length > 0 ? Strings.recovery-step-list[0] : ""; color: Palette.secondary; font-size: 13px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; }
+                    if Locale.rtl : VerticalLayout { alignment: start; padding-top: 1px; Image { source: @image-url("icons/warning.svg"); width: 16px; height: 16px; colorize: Palette.accent; } }
                 }
                 if !root.check-panel-visible : Row { height: Metrics.control; cross-axis-alignment: stretch; spacing: 6px;
                     SectionLabel { text: Strings.available-sources; vertical-alignment: center; }
@@ -1613,15 +1582,13 @@ export component AppWindow inherits Window {
             // User guide: a compact walkthrough for recovering files safely, with
             // diagnostics notes, practical tips and links to fuller help.
             if root.page == 3 : Rectangle { vertical-stretch: 1; ScrollView { x: 0px; y: 0px; width: parent.width + 16px; height: parent.height; VerticalLayout { padding-right: 11px; spacing: 6px; alignment: start;
-                Rectangle { vertical-stretch: 0; border-radius: 10px; background: Palette.tint; border-width: 1px; border-color: Palette.glass-edge;
-                    HorizontalLayout { padding: 9px; spacing: 8px;
-                        if !Locale.rtl : VerticalLayout { alignment: start; padding-top: 2px; horizontal-stretch: 0; IconTile { icon: @image-url("icons/warning.svg"); danger: true; } }
-                        VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px;
-                            Label { text: Strings.guide-safety-title; color: Palette.ink; font-size: 13px; font-weight: 700; wrap: word-wrap; }
-                            Body { text: Strings.guide-safety-detail; color: Palette.secondary; font-size: 12px; }
-                        }
-                        if Locale.rtl : VerticalLayout { alignment: start; padding-top: 2px; horizontal-stretch: 0; IconTile { icon: @image-url("icons/warning.svg"); danger: true; } }
+                HorizontalLayout { vertical-stretch: 0; padding-left: 3px; padding-right: 3px; spacing: 8px;
+                    if !Locale.rtl : VerticalLayout { alignment: start; padding-top: 2px; Image { source: @image-url("icons/warning.svg"); width: 18px; height: 18px; colorize: Palette.accent; } }
+                    VerticalLayout { horizontal-stretch: 1; min-width: 0px; spacing: 2px;
+                        Label { text: Strings.guide-safety-title; color: Palette.ink; font-size: 13px; font-weight: 700; wrap: word-wrap; }
+                        Body { text: Strings.guide-safety-detail; color: Palette.secondary; font-size: 12px; }
                     }
+                    if Locale.rtl : VerticalLayout { alignment: start; padding-top: 2px; Image { source: @image-url("icons/warning.svg"); width: 18px; height: 18px; colorize: Palette.accent; } }
                 }
                 Rectangle { height: 2px; }
                 GroupTitle { text: Strings.recover-in-four-steps; }
@@ -1734,19 +1701,6 @@ export component AppWindow inherits Window {
                     }
                 } }
                 Rectangle { height: 8px; }
-                GroupTitle { text: Strings.recover-in-three-steps; }
-                Card { VerticalLayout { padding: 11px; spacing: 8px;
-                    // A box layout (not Row's flexbox) so wrapped text is measured at its final width.
-                    for step[i] in Strings.recovery-step-list : HorizontalLayout { spacing: 8px;
-                        if !Locale.rtl : StepBadge { number: i + 1; }
-                        Label { text: step; color: Palette.ink; font-size: 13px; wrap: word-wrap; min-width: 0px; horizontal-stretch: 1; vertical-alignment: center; }
-                        if Locale.rtl : StepBadge { number: i + 1; }
-                    }
-                    Divider { }
-                    Label { text: Strings.supported-formats; color: Palette.ink; font-size: 13px; font-weight: 600; }
-                    Body { text: Strings.photos-documents-archives-audio-video; }
-                } }
-                Rectangle { height: 8px; }
                 GroupTitle { text: Strings.about; }
                 Card { VerticalLayout {
                     SettingRow { icon: @image-url("../assets/icons/phnv-64.png"); full-colour-icon: true; title: Strings.phnv; detail: Strings.built-with-rust-and-slint; }
@@ -1795,8 +1749,7 @@ export component AppWindow inherits Window {
         y: (parent.height - self.height) / 2;
         width: min(420px, parent.width - 32px); height: min(notice-content.preferred-height, parent.height - 32px);
         clip: true;
-        background: Palette.surface-strong; border-radius: 13px; border-width: 1px; border-color: Palette.glass-edge;
-        drop-shadow-blur: 24px; drop-shadow-offset-y: 6px; drop-shadow-color: Palette.shadow;
+        background: Palette.surface-strong; border-radius: 12px; border-width: 1px; border-color: Palette.line;
         notice-content := VerticalLayout { padding: 14px; spacing: 8px;
             Row { spacing: 8px;
                 IconTile { icon: @image-url("icons/download.svg"); }
@@ -1841,8 +1794,7 @@ export component AppWindow inherits Window {
             y: (parent.height - self.height) / 2;
             width: min(540px, parent.width - 32px); height: min(destination-content.preferred-height, parent.height - 32px);
             clip: true;
-            background: Palette.surface-strong; border-radius: 13px; border-width: 1px; border-color: Palette.glass-edge;
-            drop-shadow-blur: 24px; drop-shadow-offset-y: 6px; drop-shadow-color: Palette.shadow;
+            background: Palette.surface-strong; border-radius: 12px; border-width: 1px; border-color: Palette.line;
             destination-content := VerticalLayout { padding: 14px; spacing: 9px;
                 Row { spacing: 8px;
                     IconTile { icon: @image-url("icons/warning.svg"); danger: root.destination-same-drive; }
